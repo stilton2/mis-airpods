@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Leer los anuncios Bluetooth de los AirPods y (v1.1) hablar con ellos por la conexión clásica (AAP).
+         v1.3: «neverForLocation» como CAPod: el escaneo no se usa para saber dónde estás (la ubicación va aparte). -->
+    <uses-permission android:name="android.permission.BLUETOOTH_SCAN" android:usesPermissionFlags="neverForLocation" />
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+    <!-- Apuntar donde esta la caja (y, en segundo plano, cuando la app esta cerrada). -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
+    <!-- Saber si vas en vehiculo o andando. -->
+    <uses-permission android:name="android.permission.ACTIVITY_RECOGNITION" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Opcional: la ventanita de bateria encima de otras apps. -->
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <!-- Solo para bajar los mosaicos del mapa de OpenStreetMap. La app no manda nada mas. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- v1.1: con los AirPods conectados, servicio en primer plano (tipo «dispositivo conectado») para la conexión AAP
+         y para que Samsung no congele el escaneo. Como el MonitorService de CAPod. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
+    <!-- v1.1, opcional: pedir «sin restricciones de batería» con un toque (Samsung duerme las apps en segundo plano). -->
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+
+    <!-- v1.2, solo al encender «Decir quién llama»: saber que suena una llamada (estado del teléfono), el número que llama
+         (Android solo lo da con el permiso de registro de llamadas; la app no lee el registro) y buscar el nombre en la agenda. -->
+    <uses-permission android:name="android.permission.READ_PHONE_STATE" />
+    <uses-permission android:name="android.permission.READ_CALL_LOG" />
+    <uses-permission android:name="android.permission.READ_CONTACTS" />
+    <!-- v1.2, solo al pulsar «Probar micrófono»: grabar unos segundos por el micrófono de los AirPods (no se guarda). -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <!-- v1.2: elegir el micrófono Bluetooth para la prueba (permiso normal, sin pregunta). -->
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+
+    <uses-feature android:name="android.hardware.bluetooth_le" android:required="true" />
+    <uses-feature android:name="android.hardware.telephony" android:required="false" />
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
+
+    <queries>
+        <package android:name="com.google.android.apps.maps" />
+        <!-- v1.2: apps de asistente que se pueden abrir con el doble toque, y Gemini. -->
+        <package android:name="com.google.android.apps.bard" />
+        <intent><action android:name="android.intent.action.VOICE_COMMAND" /></intent>
+        <intent><action android:name="android.intent.action.ASSIST" /></intent>
+        <intent><action android:name="android.intent.action.VOICE_ASSIST" /></intent>
+        <!-- v1.2: «Otra app»: la lista de apps con icono en el menú de apps. -->
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+    </queries>
+
+    <application
+        android:allowBackup="false"
+        android:icon="@mipmap/ic_launcher"
+        android:label="Mis AirPods"
+        android:enableOnBackInvokedCallback="true"
+        android:theme="@style/AppTheme">
+
+        <activity
+            android:name=".MainActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <service android:name=".Vigia" android:exported="false" android:foregroundServiceType="connectedDevice" />
+
+        <receiver android:name=".EscaneoReceiver" android:exported="false" />
+        <receiver android:name=".ActividadReceiver" android:exported="false" />
+
+        <receiver android:name=".ConexionReceiver" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.bluetooth.device.action.ACL_CONNECTED" />
+                <action android:name="android.bluetooth.device.action.ACL_DISCONNECTED" />
+                <action android:name="android.bluetooth.adapter.action.STATE_CHANGED" />
+            </intent-filter>
+        </receiver>
+
+        <receiver android:name=".AirPodsWidget" android:exported="false" android:label="Mis AirPods">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info" />
+        </receiver>
+    </application>
+</manifest>

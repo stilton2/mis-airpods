@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/wRaiz" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:padding="12dp" android:gravity="center"
+    android:background="@drawable/widget_fondo">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:gravity="center">
+            <TextView android:id="@+id/wIzq" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="–" android:textSize="22sp" android:textStyle="bold" android:textColor="@color/widget_texto" />
+            <TextView android:id="@+id/wLIzq" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Izq." android:textSize="12sp" android:textColor="@color/widget_texto2" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:gravity="center">
+            <TextView android:id="@+id/wCaja" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="–" android:textSize="22sp" android:textStyle="bold" android:textColor="@color/widget_texto" />
+            <TextView android:id="@+id/wLCaja" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Caja" android:textSize="12sp" android:textColor="@color/widget_texto2" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:gravity="center">
+            <TextView android:id="@+id/wDer" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="–" android:textSize="22sp" android:textStyle="bold" android:textColor="@color/widget_texto" />
+            <TextView android:id="@+id/wLDer" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Der." android:textSize="12sp" android:textColor="@color/widget_texto2" />
+        </LinearLayout>
+    </LinearLayout>
+    <TextView android:id="@+id/wHora" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="Abre la tapa cerca del móvil" android:textSize="11sp" android:textColor="@color/widget_texto2" />
+</LinearLayout>

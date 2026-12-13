@@ -1,0 +1,22 @@
+Mis AirPods
+Copyright (C) 2026  stilton2
+
+This program is free software: you can redistribute it and/or modify it under the terms of
+the GNU General Public License as published by the Free Software Foundation, version 3.
+It is distributed WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY
+or FITNESS FOR A PARTICULAR PURPOSE. The full licence text is in the COPYING file
+(https://www.gnu.org/licenses/gpl-3.0.html).
+
+Since v1.1 this app is a derivative work of CAPod (https://github.com/d4rken-org/capod,
+by d4rken, GPL-3.0). Copied or adapted from CAPod:
+  - the reading over classic Bluetooth (AAP protocol, L2CAP PSM 0x1001),
+  - the BLE scan filter/settings and the meaning of the advertisement bits,
+  - the hidden-API helper (HiddenApiBypass/ArtMirror/NeverCall; CAPod bases it on
+    LSPosed/AndroidHiddenApiBypass, Apache-2.0),
+  - the look of the main screen, the blue theme colours and the AirPods drawings
+    (res/drawable-*/capod_airpods_*.png),
+  - battery estimates and the case-charges sentence.
+Changes from CAPod are listed in CHANGELOG.md.
+
+v1.0 (no CAPod code) was MIT. "AirPods" is a trademark of Apple Inc.; this app is not
+affiliated with Apple or with CAPod.
