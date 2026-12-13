@@ -103,8 +103,8 @@ class V13Test {
     @Test fun laDireccionDeLosEmparejadosGanaSiempre() {
         val pegado = Logica.Pegado("DD", 1_000, -40)
         val vecino = pods(-40, "DD")
-        val mios = pods(-80, "44:F0:9E:00:00:01")
-        val r = Logica.elegir(listOf(vecino, mios), 0x0F20, "44:f0:9e:00:00:01", pegado, 2_000)
+        val mios = pods(-80, "02:00:00:00:00:01")
+        val r = Logica.elegir(listOf(vecino, mios), 0x0F20, "02:00:00:00:00:01", pegado, 2_000)
         assertSame(mios, r.pods)
     }
 

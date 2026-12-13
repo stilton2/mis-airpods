@@ -85,11 +85,18 @@
             </intent-filter>
         </receiver>
 
-        <receiver android:name=".AirPodsWidget" android:exported="false" android:label="Mis AirPods">
+        <!-- v1.4: widget «Baterías» en dos tamaños. El 4x2 es la misma clase que el widget de antes (los puestos siguen). -->
+        <receiver android:name=".AirPodsWidget" android:exported="false" android:label="Baterías">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info" />
+        </receiver>
+        <receiver android:name=".AirPodsWidgetPequeno" android:exported="false" android:label="Baterías">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info_pequeno" />
         </receiver>
     </application>
 </manifest>

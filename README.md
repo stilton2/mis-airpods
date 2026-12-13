@@ -15,10 +15,22 @@ charging, in ear / in case, microphone); and from the Bluetooth LE advertisement
 - v1.2: read and change the double-tap action per pod (AAP control 0x0C), double tap with nothing playing opens a voice
   assistant (own media session + AAP 0x39 claim), rename (AAP 0x1A), battery history chart with wear trend, "te dejas la
   caja" anywhere, speak the caller's name through the pod, time worn per day, and a microphone test.
+- v1.4: own design and drawings; works with any AirPods or Beats model CAPod knows (AirPods 1-5, Pro 1-3, Max, Powerbeats,
+  Beats Fit Pro, Studio/Solo Buds, Beats headphones). The app learns which model yours are (strong advertisement with the
+  lid open or a pod in the ear while they are connected, 3 times in a row) or you pick it in "Detalles". Until it knows,
+  it does not mix your AirPods with other people's (it sticks to one Bluetooth address). Home-screen widget "Baterías"
+  like the iPhone one (rings for left, right and case), 2x2 and 4x2. Switches for the battery notification and the popup.
 
-The interface is in Spanish. Tested with AirPods 2 on a Samsung S24 (minSdk 30). Today it only reads **AirPods 2** advertisements.
-On Samsung phones with One UI 8 (Android 16) the direct AAP connection does not work (missing Google Bluetooth fix, arrives with
-One UI 9 / Android 17), so double-tap settings and rename are not available there; battery and in-ear come from BLE.
+The interface is in Spanish. Tested with AirPods 2 on a Samsung S24 (minSdk 30); other models are decoded as in CAPod but
+have not been tested with real devices. On Samsung phones with One UI 8 (Android 16) the direct AAP connection does not
+work (missing Google Bluetooth fix, arrives with One UI 9 / Android 17), so double-tap settings and rename are not
+available there; battery and in-ear come from BLE.
+
+### Notification while connected
+Android requires a foreground service to show a notification. With "Notificación con la batería" on (default) it shows
+the battery. Off, it moves to a separate minimum-importance channel ("Servicio en marcha": no status-bar icon, no
+battery, can be swiped away on Android 14+); you can turn that channel off in the system settings and the app keeps
+working the same.
 
 ## Instalar (en español)
 1. En el móvil, abre **Releases** (a la derecha en esta página) y descarga el último `mis-airpods-X.Y.Z.apk`.
@@ -42,7 +54,9 @@ The app uses a hidden Android API (`createInsecureL2capSocket`) through a reflec
 ## Credits and licences
 **Licence: GPL-3.0** (see `LICENSE` and `COPYING`). Since v1.1 based on CAPod (https://github.com/d4rken-org/capod, GPL-3.0).
 From CAPod: the AAP reading over classic Bluetooth (L2CAP PSM 0x1001), the BLE scan filter/settings and bit meanings,
-the hidden-API helper (itself based on LSPosed/AndroidHiddenApiBypass, Apache 2.0), the main-screen look, blue theme
-colours and AirPods drawings.
+the model codes and per-model battery data, the hidden-API helper (itself based on LSPosed/AndroidHiddenApiBypass,
+Apache 2.0) and the battery estimates.
+Not from CAPod since v1.4: design, colours and drawings are this app's own (`res/drawable/dib_*.xml`).
+Small line icons: Material Icons (Google, Apache 2.0).
 Libraries: Jetpack Compose / Material 3, Play Services Location (Google), osmdroid (Apache 2.0).
 Not affiliated with Apple or CAPod. "AirPods" is a trademark of Apple Inc.

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- v1.4: arco de batería del widget. El nivel de la imagen (0..10000) es el %; empieza arriba (giro de -90°). -->
+<rotate xmlns:android="http://schemas.android.com/apk/res/android"
+    android:fromDegrees="-90" android:toDegrees="-90" android:pivotX="50%" android:pivotY="50%">
+    <shape android:shape="ring" android:innerRadiusRatio="2.55" android:thicknessRatio="11" android:useLevel="true">
+        <solid android:color="@color/widget_rojo" />
+        <size android:width="64dp" android:height="64dp" />
+    </shape>
+</rotate>

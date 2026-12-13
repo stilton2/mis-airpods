@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- v1.4: pista gris del aro de batería del widget (siempre entera). -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="ring" android:innerRadiusRatio="2.55" android:thicknessRatio="11" android:useLevel="false">
+    <solid android:color="@color/widget_pista" />
+    <size android:width="64dp" android:height="64dp" />
+</shape>

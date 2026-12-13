@@ -1,21 +1,61 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- v1.4: widget «Baterías» (generado; ver CHANGELOG). Aros de izquierdo, derecho y caja con su dibujo dentro y el % debajo. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/wRaiz" android:layout_width="match_parent" android:layout_height="match_parent"
-    android:orientation="vertical" android:padding="12dp" android:gravity="center"
-    android:background="@drawable/widget_fondo">
-    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
-        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:gravity="center">
-            <TextView android:id="@+id/wIzq" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="–" android:textSize="22sp" android:textStyle="bold" android:textColor="@color/widget_texto" />
-            <TextView android:id="@+id/wLIzq" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Izq." android:textSize="12sp" android:textColor="@color/widget_texto2" />
-        </LinearLayout>
-        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:gravity="center">
-            <TextView android:id="@+id/wCaja" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="–" android:textSize="22sp" android:textStyle="bold" android:textColor="@color/widget_texto" />
-            <TextView android:id="@+id/wLCaja" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Caja" android:textSize="12sp" android:textColor="@color/widget_texto2" />
-        </LinearLayout>
-        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:gravity="center">
-            <TextView android:id="@+id/wDer" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="–" android:textSize="22sp" android:textStyle="bold" android:textColor="@color/widget_texto" />
-            <TextView android:id="@+id/wLDer" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Der." android:textSize="12sp" android:textColor="@color/widget_texto2" />
-        </LinearLayout>
-    </LinearLayout>
-    <TextView android:id="@+id/wHora" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="Abre la tapa cerca del móvil" android:textSize="11sp" android:textColor="@color/widget_texto2" />
+    android:orientation="vertical" android:padding="14dp" android:gravity="center" android:background="@drawable/widget_fondo">
+<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal"
+    android:gravity="center_vertical" android:paddingStart="4dp" android:paddingEnd="4dp">
+<TextView android:id="@+id/wModelo" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+    android:text="Mis AirPods" android:textSize="13sp" android:textColor="@color/widget_texto2" android:maxLines="1" android:ellipsize="end" />
+<TextView android:id="@+id/wHora" android:layout_width="wrap_content" android:layout_height="wrap_content"
+    android:text="" android:textSize="12sp" android:textColor="@color/widget_texto2" android:maxLines="1" />
+</LinearLayout>
+<LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal"
+    android:gravity="center">
+<LinearLayout android:id="@+id/wCeldaIzq" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+    android:orientation="vertical" android:gravity="center_horizontal">
+<FrameLayout android:layout_width="58dp" android:layout_height="58dp">
+    <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter"
+        android:src="@drawable/w_aro_pista" android:importantForAccessibility="no" />
+    <ImageView android:id="@+id/wArcoIzq" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter"
+        android:src="@drawable/w_aro_verde" android:importantForAccessibility="no" />
+    <ImageView android:id="@+id/wDibIzq" android:layout_width="match_parent" android:layout_height="match_parent" android:padding="13dp"
+        android:scaleType="fitCenter" android:src="@drawable/dib_airpods12_izq" android:importantForAccessibility="no" />
+    <ImageView android:id="@+id/wRayoIzq" android:layout_width="18dp" android:layout_height="18dp" android:layout_gravity="bottom|end"
+        android:src="@drawable/w_rayo" android:visibility="gone" android:importantForAccessibility="no" />
+</FrameLayout>
+<TextView android:id="@+id/wPcIzq" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp"
+    android:text="–" android:textSize="17sp" android:textStyle="bold" android:textColor="@color/widget_texto" android:maxLines="1" />
+</LinearLayout>
+<LinearLayout android:id="@+id/wCeldaDer" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+    android:orientation="vertical" android:gravity="center_horizontal">
+<FrameLayout android:layout_width="58dp" android:layout_height="58dp">
+    <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter"
+        android:src="@drawable/w_aro_pista" android:importantForAccessibility="no" />
+    <ImageView android:id="@+id/wArcoDer" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter"
+        android:src="@drawable/w_aro_verde" android:importantForAccessibility="no" />
+    <ImageView android:id="@+id/wDibDer" android:layout_width="match_parent" android:layout_height="match_parent" android:padding="13dp"
+        android:scaleType="fitCenter" android:src="@drawable/dib_airpods12_der" android:importantForAccessibility="no" />
+    <ImageView android:id="@+id/wRayoDer" android:layout_width="18dp" android:layout_height="18dp" android:layout_gravity="bottom|end"
+        android:src="@drawable/w_rayo" android:visibility="gone" android:importantForAccessibility="no" />
+</FrameLayout>
+<TextView android:id="@+id/wPcDer" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp"
+    android:text="–" android:textSize="17sp" android:textStyle="bold" android:textColor="@color/widget_texto" android:maxLines="1" />
+</LinearLayout>
+<LinearLayout android:id="@+id/wCeldaCaja" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+    android:orientation="vertical" android:gravity="center_horizontal">
+<FrameLayout android:layout_width="58dp" android:layout_height="58dp">
+    <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter"
+        android:src="@drawable/w_aro_pista" android:importantForAccessibility="no" />
+    <ImageView android:id="@+id/wArcoCaja" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter"
+        android:src="@drawable/w_aro_verde" android:importantForAccessibility="no" />
+    <ImageView android:id="@+id/wDibCaja" android:layout_width="match_parent" android:layout_height="match_parent" android:padding="13dp"
+        android:scaleType="fitCenter" android:src="@drawable/dib_airpods12_caja" android:importantForAccessibility="no" />
+    <ImageView android:id="@+id/wRayoCaja" android:layout_width="18dp" android:layout_height="18dp" android:layout_gravity="bottom|end"
+        android:src="@drawable/w_rayo" android:visibility="gone" android:importantForAccessibility="no" />
+</FrameLayout>
+<TextView android:id="@+id/wPcCaja" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp"
+    android:text="–" android:textSize="17sp" android:textStyle="bold" android:textColor="@color/widget_texto" android:maxLines="1" />
+</LinearLayout>
+</LinearLayout>
 </LinearLayout>

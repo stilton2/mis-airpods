@@ -45,13 +45,39 @@ class Vigia : Service() {
             if (activo) runCatching { ctx.startService(Intent(ctx, Vigia::class.java).setAction(PARAR)) }
         }
 
+        /** v1.4: canal de la notificación cuando «Notificación con la batería» está apagada. */
+        const val CANAL_OCULTO = "vigia_oculta"
+
+        /**
+         * La notificación del servicio. Android obliga a que un servicio en primer plano lleve una (no se puede quitar).
+         * v1.4, ajuste «Notificación con la batería» ([Estado.notifBateria]):
+         *  - encendido (como hasta ahora): canal «AirPods conectados», con la batería, se repinta con cada dato.
+         *  - apagado: canal aparte «Servicio en marcha» de importancia mínima (sin icono arriba ni sonido), texto fijo
+         *    sin batería, no se repinta y se puede deslizar para quitarla (Android 14+). Quien quiera que no salga ni
+         *    abajo puede apagar ese canal en los ajustes del sistema (botón en Detalles): el servicio sigue igual.
+         */
         fun aviso(ctx: Context, p: Pods?): Notification {
             val nm = ctx.getSystemService(NotificationManager::class.java)
+            if (!Estado.get(ctx).notifBateria) {
+                nm.createNotificationChannel(NotificationChannel(CANAL_OCULTO, "Servicio en marcha", NotificationManager.IMPORTANCE_MIN).apply {
+                    description = "Android exige este aviso mientras la app vigila los AirPods. Puedes apagarlo: la app sigue igual."
+                    setShowBadge(false)
+                })
+                return Notification.Builder(ctx, CANAL_OCULTO).setSmallIcon(R.drawable.ic_notif)
+                    .setContentTitle("Mis AirPods está atento").setOngoing(false).setShowWhen(false)
+                    .setContentIntent(Avisos.abrirApp(ctx)).build()
+            }
             nm.createNotificationChannel(NotificationChannel(CANAL, "AirPods conectados", NotificationManager.IMPORTANCE_MIN))
             val texto = p?.let { Avisos.textoBaterias(it) } ?: "Leyendo la batería…"
             return Notification.Builder(ctx, CANAL).setSmallIcon(R.drawable.ic_notif)
                 .setContentTitle("AirPods conectados").setContentText(texto).setOngoing(true)
                 .setContentIntent(Avisos.abrirApp(ctx)).build()
+        }
+
+        /** v1.4: tras cambiar «Notificación con la batería»: se cambia ya la del servicio si está en marcha. */
+        fun cambiarNotificacion(ctx: Context) {
+            if (!activo) return
+            runCatching { ctx.getSystemService(NotificationManager::class.java).notify(ID, aviso(ctx, Estado.get(ctx).ultimo)) }
         }
 
         /** v1.2: tras cambiar un ajuste en la app (asistente, quién llama, caja olvidada): se aplica si el servicio corre. */
@@ -63,7 +89,7 @@ class Vigia : Service() {
 
         /** Repinta la notificación fija con la última batería. */
         fun actualizar(ctx: Context, p: Pods) {
-            if (!activo) return
+            if (!activo || !Estado.get(ctx).notifBateria) return
             runCatching { ctx.getSystemService(NotificationManager::class.java).notify(ID, aviso(ctx, p)) }
         }
     }

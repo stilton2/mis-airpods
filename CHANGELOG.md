@@ -110,3 +110,43 @@ Fallos de la v1.2 en el día a día (2026-12-11). Inicio no cambia.
 - **Doble toque sin música → Gemini escuchando** (`Botones.intent`): «Asistente de voz del móvil» manda `VOICE_COMMAND` al
   paquete de Google (antes Android preguntaba Google / Home Assistant). Las opciones `act:` abren por paquete y no por pantalla
   exacta (Google guardaba `HandsFreeActivity`, que se cierra sola; con solo el paquete abre `FloatyActivity` = Gemini).
+
+## 1.4 (versionCode 6, 2026-12-13, S-AF)
+Desde esta versión el código es público (GPL-3.0). Diseño propio, más modelos, widget nuevo y dos interruptores de avisos.
+- **Diseño propio** (`ui/Inicio.kt`, `ui/Tema.kt`): ya no copia el aspecto de CAPod. Colores propios (verde azulado, como el
+  icono) en claro y oscuro. Inicio: arriba el dibujo de tus AirPods con su modelo, «Cerca/Conectados/Vistos hace…» y la señal;
+  debajo una tarjeta con tres aros de batería (izquierdo, derecho y caja; uno solo en cascos) dibujados con Canvas, el dibujo
+  dentro, el % debajo, una línea corta («Puesto · micro · 3h 10m», «En la caja», «Cargando · 8m», «Abierta») y un círculo
+  verde con rayo si carga; aro verde, rojo por debajo del 20 % (el umbral del aviso de batería baja), como el widget del iPhone. Las cargas que quedan en la caja, debajo.
+  «Dónde está la caja» sigue igual (ya no enseña «±0 m» cuando no se sabe la precisión).
+- **Dibujos propios** (`res/drawable/dib_*.xml`, nuevos; `Dibujos.kt`): vectores simples hechos para la app, uno por familia:
+  AirPods 1.ª/2.ª gen., 3.ª gen., 4.ª/5.ª gen., Pro (1, 2 y 3), Beats con caja y cascos (AirPods Max y Beats de diadema).
+  Izquierdo, derecho (el izquierdo en espejo) y caja. **Borrados** los PNG de CAPod (`res/drawable-*/capod_airpods_*.png`).
+- **Más modelos** (`Apple.kt`): tabla `Apple.MODELOS` con los códigos de modelo que conoce CAPod (AirPods 1–5, 4 ANC, Pro 1–3,
+  Max/Max USB-C/Max 2, Powerbeats Pro 1–2, Beats Fit Pro, Studio Buds/+, Solo Buds, Beats Solo 3/Pro/4, Studio Pro, 360, Flex,
+  BeatsX, Powerbeats 3/4; Beats Studio 3 no, su anuncio no lleva un código normal), con nombre, familia de dibujo y datos de
+  batería. Cascos y Beats de cuello (una sola batería): se leen como CAPod `SingleApplePods` (pila en el nibble bajo del byte 6,
+  carga en el bit 0 de las banderas, puestos en el bit 5 del estado) en `Pods.izq`, con `Pods.unico`; avisos, ventanita,
+  notificación y «se desconectaron aquí» lo tienen en cuenta. Estimaciones por modelo (`Estimacion`, `modelo` opcional).
+  `Escaneo.esAirPods` reconoce también «Beats» en el nombre del Bluetooth.
+- **Modelo de «tus» AirPods** (`Estado.modeloBle`/`modeloOrigen`, `Aprender` en `Logica.kt`, `Motor.anuncios`/`elegirModelo`):
+  ya no es fijo (0x0F20). (a) Se aprende solo: con unos AirPods conectados al móvil, un anuncio de un modelo conocido con
+  señal ≥ -55 y la tapa abierta o un auricular puesto cuenta un voto; 3 votos seguidos del mismo modelo (separados ≥ 3 s,
+  sin pasar 2 min) lo fijan; dos modelos distintos a la vez empiezan de cero. (b) Detalles > «Tus AirPods: … · cambiar» abre
+  una lista con todos los modelos y «Detectar solos». Sin modelo aún vale cualquiera, con el pegado a una dirección de la
+  v1.3 (no mezcla ajenos). Al actualizar desde la v1.3 se conserva AirPods (2.ª gen.) si el último dato era de ese modelo.
+  Diagnóstico enseña el modelo, de dónde sale y los votos.
+- **Widget «Baterías»** (`Widget.kt`, `res/layout/widget*.xml`, `res/xml/widget_info*.xml`, `res/drawable/w_*.xml`,
+  `res/values*/colors.xml`, `res/values/strings.xml`): como el del iPhone, tarjeta redondeada con un aro por auricular y otro
+  para la caja (arco con `ring` + nivel; verde, rojo por debajo del 20 %), el dibujo dentro, el % debajo y un rayo si carga; claro/oscuro
+  solos. Dos entradas: 4x2 (la misma clase `AirPodsWidget` de antes: el widget ya puesto pasa solo al aspecto nuevo, sin
+  volver a ponerlo) y 2x2 (`AirPodsWidgetPequeno`, nuevo: dos ruedas arriba —izquierdo y derecho—, la caja abajo y al lado la hora del dato y el modelo). Los dos se adaptan al tamaño (4x1 en fila, 2x2, 4x2); en
+  Android 12+ con `RemoteViews` por tamaños. Se repinta con cada dato nuevo y al cambiar el modelo.
+- **Avisos en Detalles** (`ui/Detalles.kt`, `Vigia.kt`, `Estado.notifBateria`): «Notificación con la batería» (encendido por
+  defecto). Apagado: la notificación del servicio (que Android exige) pasa a un canal aparte «Servicio en marcha» de
+  importancia mínima, sin batería, sin repintarse y que se puede deslizar (Android 14+); fila «Quitar también ese aviso» que
+  abre los ajustes de ese canal. El servicio sigue igual: no se pierde nada. «Ventanita al conectar o abrir la caja» (era
+  «Ventanita al abrir la caja»; mismo ajuste `ventanita`): apagado, no sale ni la ventanita ni la notificación que la sustituye.
+- `LICENSE` y `README.md`: qué sigue viniendo de CAPod (protocolo AAP, filtro y bits BLE, códigos de modelo y datos de batería,
+  HiddenApiBypass, estimaciones) y qué ya no (aspecto, colores, dibujos).
+- Pruebas nuevas: `V14Test` (18). Total 98, 0 fallos.

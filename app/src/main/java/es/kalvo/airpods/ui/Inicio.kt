@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
@@ -28,6 +29,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CardDefaults
@@ -55,6 +57,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.contentDescription
@@ -67,6 +70,7 @@ import es.kalvo.airpods.AapConexion
 import es.kalvo.airpods.Apple
 import es.kalvo.airpods.Cambios
 import es.kalvo.airpods.Db
+import es.kalvo.airpods.Dibujos
 import es.kalvo.airpods.Estado
 import es.kalvo.airpods.Estimacion
 import es.kalvo.airpods.Pods
@@ -78,9 +82,9 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 
 /**
- * Inicio v1.1 con el aspecto de CAPod (`main/ui/overview/cards/DualPodsCard.kt`, GPL-3.0): tarjeta
- * «Mis auriculares» con modelo y señal, dos aros de batería con el dibujo de cada auricular, etiquetas amarillas,
- * y la caja con su barra, «Cerrado/Abierto» y las cargas que quedan. Debajo, lo nuestro: dónde está la caja.
+ * Inicio v1.4, diseño propio (antes copiaba el aspecto de CAPod): arriba el dibujo de tus AirPods con su modelo y si están
+ * cerca; debajo una tarjeta con tres aros de batería (izquierdo, derecho y caja, como el widget de baterías del iPhone)
+ * y, en otra tarjeta, dónde está la caja con su mapa pequeño y «Cómo llegar».
  */
 @Composable
 fun Inicio(alIr: (String) -> Unit) {
@@ -91,25 +95,26 @@ fun Inicio(alIr: (String) -> Unit) {
     LaunchedEffect(version) { ahora = System.currentTimeMillis() }
     LaunchedEffect(Unit) { while (true) { delay(30_000); ahora = System.currentTimeMillis() } }
     val ultimo by produceState<Pods?>(null, version, reanudar) { value = withContext(Dispatchers.IO) { Estado.get(ctx).ultimo } }
+    val modeloSabido by produceState(-1, version, reanudar) { value = withContext(Dispatchers.IO) { Estado.get(ctx).modeloBle } }
     val sitio by produceState<Sitio?>(null, version) {
         value = withContext(Dispatchers.IO) { Db.get(ctx).sitios().firstOrNull { it.tipo.esCaja } }
     }
     val enVehiculo = remember(version) { Estado.get(ctx).cajaEnVehiculo }
     val falta = Permisos.faltaEsencial(ctx)
+    val modelo = if (modeloSabido > 0) modeloSabido else ultimo?.modelo ?: 0
 
     Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))) {
         Column(
-            Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 8.dp, vertical = 8.dp),
+            Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text("Mis AirPods", style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(start = 16.dp, top = 8.dp, bottom = 4.dp))
+            Cabeza(modelo, modeloSabido == 0, ultimo, ahora)
             if (falta) {
-                Column(Modifier.padding(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Bloque(Tono.AVISO, "Faltan permisos. Sin ellos no puedo leer tus AirPods.")
-                    BotonPrincipal("Dar permisos", R.drawable.ic_ok) { alIr(Destinos.PERMISOS) }
-                }
+                Bloque(Tono.AVISO, "Faltan permisos. Sin ellos no puedo leer tus AirPods.")
+                BotonPrincipal("Dar permisos", R.drawable.ic_ok) { alIr(Destinos.PERMISOS) }
             }
-            TarjetaAuriculares(ultimo, ahora)
-            if (enVehiculo) Bloque(Tono.AVISO, "La caja va en el vehículo", Modifier.padding(8.dp))
+            TarjetaBateria(modelo, ultimo, ahora)
+            if (enVehiculo) Bloque(Tono.AVISO, "La caja va en el vehículo")
             TarjetaCaja(sitio, ahora, alIr)
         }
         Column(
@@ -122,152 +127,139 @@ fun Inicio(alIr: (String) -> Unit) {
 /** Dato «en vivo»: conexión AAP lista o un dato de hace menos de un minuto. */
 private fun enVivo(p: Pods?, ahora: Long) = AapConexion.estado == "Listo" || (p != null && ahora - p.t < 60_000)
 
-/** Calidad de señal 0..1 (CAPod rssiQuality): por la señal del anuncio si es reciente; con AAP lista, llena. */
+/** Calidad de señal 0..1: por la señal del anuncio si es reciente; con AAP lista, llena. */
 private fun calidad(p: Pods?, ahora: Long): Float? {
     if (p != null && p.fuente == "BLE" && ahora - p.t < 30_000 && p.rssi < 0) return ((p.rssi + 100) / 60f).coerceIn(0f, 1f)
     if (AapConexion.estado == "Listo") return 1f
     return if (p != null && ahora - p.t < 60_000) 0.5f else null
 }
 
+/** Arriba: el dibujo de tus AirPods, su modelo y si están cerca. */
 @Composable
-private fun TarjetaAuriculares(p: Pods?, ahora: Long) {
-    val vivo = enVivo(p, ahora)
-    Tarjeta {
-        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-            Image(painterResource(R.drawable.capod_airpods_both), contentDescription = null, modifier = Modifier.size(44.dp))
-            Spacer(Modifier.width(8.dp))
-            Column(Modifier.weight(1f)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("Mis auriculares", style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Senal(calidad(p, ahora), Modifier.padding(start = 6.dp))
-                }
-                val estado = when {
-                    AapConexion.estado == "Listo" -> "Conectados"
-                    p == null -> "Aún sin datos"
-                    vivo -> "Cerca"
-                    else -> haceTexto(ahora - p.t).replaceFirstChar { it.uppercase() }
-                }
-                Text("${Apple.nombreModelo(p?.modelo ?: 0)} · $estado", style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+private fun Cabeza(modelo: Int, sinConfirmar: Boolean, p: Pods?, ahora: Long) {
+    val dib = Dibujos.de(modelo)
+    val cascos = Apple.modelo(modelo)?.doble == false
+    Column(Modifier.fillMaxWidth().padding(top = 16.dp, bottom = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Row(verticalAlignment = Alignment.Bottom) {
+            if (cascos) Image(painterResource(dib.izq), contentDescription = null, modifier = Modifier.size(104.dp))
+            else {
+                // Los dos auriculares un poco montados, como se ven en la caja.
+                Image(painterResource(dib.izq), contentDescription = null, modifier = Modifier.size(88.dp).offset(x = 7.dp))
+                Image(painterResource(dib.der), contentDescription = null, modifier = Modifier.size(88.dp).offset(x = (-7).dp))
             }
         }
-        Spacer(Modifier.height(16.dp))
-        Surface(
-            modifier = Modifier.fillMaxWidth().then(if (!vivo) Modifier.alpha(0.7f) else Modifier),
-            shape = RoundedCornerShape(12.dp), tonalElevation = 4.dp,
-        ) {
-            Column(Modifier.padding(16.dp)) {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-                    Aro("Izquierdo", R.drawable.capod_airpods_left, p?.izq ?: -1, p?.izqCarga == true, p?.izqEnCaja, p?.izqEnOreja == true,
-                        p?.mic == 1, Modifier.weight(1f))
-                    Aro("Derecho", R.drawable.capod_airpods_right, p?.der ?: -1, p?.derCarga == true, p?.derEnCaja, p?.derEnOreja == true,
-                        p?.mic == 2, Modifier.weight(1f))
-                }
-                HorizontalDivider(Modifier.padding(vertical = 8.dp), color = MaterialTheme.colorScheme.outline.copy(alpha = 0.3f))
-                FilaCaja(p)
+        Spacer(Modifier.height(8.dp))
+        Text(if (modelo == 0) "Tus AirPods" else Apple.nombreModelo(modelo), style = MaterialTheme.typography.headlineSmall,
+            textAlign = TextAlign.Center)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            val estado = when {
+                AapConexion.estado == "Listo" -> "Conectados"
+                p == null -> "Aún sin datos"
+                enVivo(p, ahora) -> "Cerca"
+                else -> "Vistos " + haceTexto(ahora - p.t)
             }
-        }
-        if (p != null && !vivo) {
-            Spacer(Modifier.height(8.dp))
-            Text("Último dato: ${haceTexto(ahora - p.t)} · con la caja cerrada no emiten", style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.align(Alignment.End))
-        }
-        if (p == null) {
-            Spacer(Modifier.height(8.dp))
-            Text("Abre la tapa de la caja cerca del móvil", style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.align(Alignment.CenterHorizontally))
+            Text(estado + if (sinConfirmar && p != null) " · modelo sin confirmar" else "", style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Senal(calidad(p, ahora), Modifier.padding(start = 8.dp))
         }
     }
 }
 
 @Composable
 private fun Tarjeta(contenido: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit) {
-    ElevatedCard(
-        modifier = Modifier.fillMaxWidth().padding(8.dp), shape = RoundedCornerShape(16.dp),
-        elevation = CardDefaults.elevatedCardElevation(defaultElevation = 2.dp),
-    ) { Column(Modifier.padding(16.dp).animateContentSize(), content = contenido) }
-}
-
-/** Aro de batería con el dibujo del auricular dentro (CAPod PodGauge). */
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun Aro(nombre: String, dibujo: Int, pc: Int, carga: Boolean, enCaja: Boolean?, enOreja: Boolean, mic: Boolean, modifier: Modifier) {
-    val progreso by animateFloatAsState(if (pc < 0) 0f else pc / 100f, tween(600, easing = FastOutSlowInEasing), label = "aro")
-    Column(modifier.semantics(mergeDescendants = true) {}, horizontalAlignment = Alignment.CenterHorizontally) {
-        Box(contentAlignment = Alignment.Center, modifier = Modifier.size(68.dp)) {
-            CircularProgressIndicator(progress = { 1f }, modifier = Modifier.size(68.dp), color = MaterialTheme.colorScheme.surfaceVariant,
-                strokeWidth = 6.dp, trackColor = MaterialTheme.colorScheme.surfaceVariant, strokeCap = StrokeCap.Round)
-            if (pc >= 0) CircularProgressIndicator(progress = { progreso }, modifier = Modifier.size(68.dp), color = colorPila(pc),
-                strokeWidth = 6.dp, trackColor = MaterialTheme.colorScheme.surfaceVariant, strokeCap = StrokeCap.Round)
-            Image(painterResource(dibujo), contentDescription = nombre, modifier = Modifier.size(36.dp))
-        }
-        Spacer(Modifier.height(6.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(if (pc < 0) "?" else "$pc %", style = MaterialTheme.typography.titleMedium,
-                color = if (pc < 0) MaterialTheme.colorScheme.onSurfaceVariant else colorTextoPila(pc), modifier = Modifier.alignByBaseline())
-            val resto = if (!carga && enCaja == false) Estimacion.minutosRestantes(pc) else null
-            if (resto != null) Text("· ${Estimacion.duracion(resto)}", style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.alignByBaseline())
-        }
-        Spacer(Modifier.height(4.dp))
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            if (carga) Etiqueta(R.drawable.ic_rayo, "Cargando" + (Estimacion.minutosHastaLleno(pc)?.let { " · ${Estimacion.duracion(it)}" } ?: ""))
-            else if (enCaja == true) Etiqueta(R.drawable.ic_rejilla, "En la caja")
-            if (mic) Etiqueta(R.drawable.ic_mic, "Micrófono")
-            if (enOreja) Etiqueta(R.drawable.ic_oreja, "Puesto")
-            else if (enCaja == false) Etiqueta(R.drawable.ic_aviso, "Fuera")
-        }
+    Surface(shape = RoundedCornerShape(28.dp), color = MaterialTheme.colorScheme.surfaceContainer, modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(20.dp).animateContentSize(), content = contenido)
     }
 }
 
-/** Etiqueta amarilla (CAPod StatusChip: secondaryContainer). */
+/** Los aros de batería: izquierdo, derecho y caja (o uno solo en cascos). */
 @Composable
-private fun Etiqueta(icono: Int, texto: String) {
-    Surface(shape = RoundedCornerShape(8.dp), color = MaterialTheme.colorScheme.secondaryContainer) {
-        Row(Modifier.padding(horizontal = 6.dp, vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(painterResource(icono), contentDescription = null, modifier = Modifier.size(12.dp), tint = MaterialTheme.colorScheme.onSecondaryContainer)
-            Spacer(Modifier.width(3.dp))
-            Text(texto, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSecondaryContainer)
-        }
-    }
-}
-
-/** La caja: dibujo, %, barra, etiquetas y las cargas que quedan (CAPod CaseRow + CaseChargesLine). */
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun FilaCaja(p: Pods?) {
-    val pc = p?.caja ?: -1
-    Column(Modifier.fillMaxWidth()) {
-        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-            Image(painterResource(R.drawable.capod_airpods_case), contentDescription = "Caja", modifier = Modifier.size(28.dp))
-            Spacer(Modifier.width(8.dp))
-            Text(if (pc < 0) "?" else "$pc %", style = MaterialTheme.typography.bodyMedium,
-                color = if (pc < 0) MaterialTheme.colorScheme.onSurfaceVariant else colorTextoPila(pc), modifier = Modifier.padding(end = 8.dp))
-            Capsula(pc, Modifier.weight(1f).height(8.dp))
-            Spacer(Modifier.width(8.dp))
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                if (p?.cajaCarga == true) Etiqueta(R.drawable.ic_rayo, "Cargando")
-                if (p != null && p.tapaSabida) Etiqueta(R.drawable.ic_rejilla, if (p.tapaAbierta) "Abierto" else "Cerrado")
+private fun TarjetaBateria(modelo: Int, p: Pods?, ahora: Long) {
+    val vivo = enVivo(p, ahora)
+    val dib = Dibujos.de(modelo)
+    val m = p?.modelo ?: modelo
+    Tarjeta {
+        Row(Modifier.fillMaxWidth().then(if (p != null && !vivo) Modifier.alpha(0.75f) else Modifier), horizontalArrangement = Arrangement.SpaceEvenly) {
+            if (p?.unico == true || Apple.modelo(modelo)?.doble == false) {
+                Aro("Batería", dib.izq, p?.izq ?: -1, p?.izqCarga == true, estadoPod(p?.izq ?: -1, p?.izqCarga == true, false, p?.izqEnOreja == true, false, m),
+                    Modifier.weight(1f))
+            } else {
+                Aro("Izquierdo", dib.izq, p?.izq ?: -1, p?.izqCarga == true,
+                    p?.let { estadoPod(it.izq, it.izqCarga, it.izqEnCaja, it.izqEnOreja, it.mic == 1, m) }, Modifier.weight(1f))
+                Aro("Derecho", dib.der, p?.der ?: -1, p?.derCarga == true,
+                    p?.let { estadoPod(it.der, it.derCarga, it.derEnCaja, it.derEnOreja, it.mic == 2, m) }, Modifier.weight(1f))
+                if (dib.caja != null) Aro("Caja", dib.caja, p?.caja ?: -1, p?.cajaCarga == true, p?.let { estadoCaja(it) }, Modifier.weight(1f))
             }
         }
-        Estimacion.cargasCaja(pc)?.let { t ->
-            val suficiente = pc > 0 && Estimacion.cargasCaja(pc)!!.startsWith("Al menos")
-            Text(t, style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(top = 2.dp),
-                color = if (suficiente) (if (isSystemInDarkTheme()) Color(0xFFA5D6A7) else Color(0xFF003B0C)) else MaterialTheme.colorScheme.onSurfaceVariant)
+        val pc = p?.caja ?: -1
+        if (p != null && !p.unico) Estimacion.cargasCaja(pc, m)?.let { t ->
+            Spacer(Modifier.height(12.dp))
+            Text(t, style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth(),
+                color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        if (p != null && !vivo) {
+            Spacer(Modifier.height(8.dp))
+            Text("Último dato ${haceTexto(ahora - p.t)}. Con la caja cerrada no emiten.", style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+        }
+        if (p == null) {
+            Spacer(Modifier.height(12.dp))
+            Text("Abre la caja junto al móvil", style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center,
+                color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.fillMaxWidth())
         }
     }
 }
 
-@Composable
-private fun Capsula(pc: Int, modifier: Modifier) {
-    val forma = RoundedCornerShape(6.dp)
-    val f by animateFloatAsState(if (pc < 0) 0f else pc / 100f, tween(600, easing = FastOutSlowInEasing), label = "capsula")
-    Box(modifier.clip(forma).background(MaterialTheme.colorScheme.surfaceVariant)) {
-        if (pc >= 0) Box(Modifier.fillMaxHeight().fillMaxWidth(f).clip(forma).background(colorPila(pc)))
+/** Una línea corta bajo el % de un auricular: «Puesto · 3h 10m», «En la caja», «Cargando · 8m». */
+private fun estadoPod(pc: Int, carga: Boolean, enCaja: Boolean, enOreja: Boolean, mic: Boolean, modelo: Int): String {
+    val resto = Estimacion.minutosRestantes(pc, modelo)?.let { Estimacion.duracion(it) }
+    return when {
+        carga -> "Cargando" + (Estimacion.minutosHastaLleno(pc, modelo)?.let { " · ${Estimacion.duracion(it)}" } ?: "")
+        enCaja -> "En la caja"
+        enOreja -> "Puesto" + (if (mic) " · micro" else "") + (resto?.let { " · $it" } ?: "")
+        else -> "Fuera" + (resto?.let { " · $it" } ?: "")
     }
 }
 
-/** Barras de señal (CAPod SignalIndicator). null = sin señal. */
+private fun estadoCaja(p: Pods): String? = when {
+    p.cajaCarga -> "Cargando"
+    p.tapaSabida -> if (p.tapaAbierta) "Abierta" else "Cerrada"
+    else -> null
+}
+
+/** Aro de batería propio: pista gris, arco de color según el nivel, el dibujo dentro y una marca de rayo si carga. */
+@Composable
+private fun Aro(nombre: String, dibujo: Int, pc: Int, carga: Boolean, estado: String?, modifier: Modifier) {
+    val progreso by animateFloatAsState(if (pc < 0) 0f else pc / 100f, tween(700, easing = FastOutSlowInEasing), label = "aro")
+    val pista = MaterialTheme.colorScheme.surfaceContainerHighest
+    val color = colorPila(pc)
+    val desc = "$nombre: " + (if (pc < 0) "sin dato" else "$pc %") + (estado?.let { ", $it" } ?: "")
+    Column(modifier.semantics(mergeDescendants = true) { contentDescription = desc }, horizontalAlignment = Alignment.CenterHorizontally) {
+        Box(contentAlignment = Alignment.Center, modifier = Modifier.size(84.dp)) {
+            Canvas(Modifier.size(84.dp)) {
+                val grueso = 7.dp.toPx()
+                val lado = size.minDimension - grueso
+                val esquina = Offset(grueso / 2, grueso / 2)
+                drawArc(pista, 0f, 360f, false, esquina, Size(lado, lado), style = Stroke(grueso))
+                if (pc >= 0 && progreso > 0f) drawArc(color, -90f, 360f * progreso, false, esquina, Size(lado, lado),
+                    style = Stroke(grueso, cap = StrokeCap.Round))
+            }
+            Image(painterResource(dibujo), contentDescription = null, modifier = Modifier.size(46.dp))
+            if (carga) Surface(shape = CircleShape, color = colores(Tono.OK).fuerte, modifier = Modifier.align(Alignment.BottomEnd).size(24.dp)) {
+                Icon(painterResource(R.drawable.ic_rayo), contentDescription = null, tint = MaterialTheme.colorScheme.surface,
+                    modifier = Modifier.padding(4.dp))
+            }
+        }
+        Spacer(Modifier.height(8.dp))
+        Text(if (pc < 0) "–" else "$pc %", style = MaterialTheme.typography.titleLarge,
+            color = if (pc < 0) MaterialTheme.colorScheme.onSurfaceVariant else colorTextoPila(pc))
+        Text(nombre, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (estado != null) Text(estado, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center, maxLines = 2, modifier = Modifier.padding(top = 2.dp, start = 2.dp, end = 2.dp))
+    }
+}
+
+/** Barras de señal (4 barras). null = sin señal. */
 @Composable
 private fun Senal(q: Float?, modifier: Modifier) {
     val barras = when { q == null -> 0; q >= 0.8f -> 4; q >= 0.6f -> 3; q >= 0.4f -> 2; q >= 0.2f -> 1; else -> 0 }
@@ -293,7 +285,7 @@ private fun TarjetaCaja(s: Sitio?, ahora: Long, alIr: (String) -> Unit) {
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Text(s?.tipo?.texto ?: "Dónde está la caja", style = MaterialTheme.typography.titleMedium)
-                Text(s?.let { haceTexto(ahora - it.t).replaceFirstChar { c -> c.uppercase() } + " · ±${it.precision.toInt()} m" }
+                Text(s?.let { haceTexto(ahora - it.t).replaceFirstChar { c -> c.uppercase() } + if (it.precision > 0f) " · ±${it.precision.toInt()} m" else "" }
                     ?: "Se apunta al sacar o guardar los auriculares", style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
             }

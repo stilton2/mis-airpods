@@ -44,21 +44,65 @@ data class Pods(
     /** v1.3: direccion Bluetooth del anuncio (cambia cada ~15 min salvo que el chip la resuelva). No se guarda. */
     val dir: String = "",
 ) {
+    /** v1.4: cascos o Beats de cuello: una sola batería (en [izq]); no hay caja ni dos auriculares. */
+    val unico get() = Apple.modelo(modelo)?.doble == false
     val todoEnCaja get() = izqEnCaja && derEnCaja
     val algunoFuera get() = !izqEnCaja || !derEnCaja
 }
 
+/** v1.4: familia de dibujo (cada una con sus dibujos propios en res/drawable/dib_*). */
+enum class Familia { AIRPODS_1_2, AIRPODS_3, AIRPODS_4, PRO, CASCOS, BEATS }
+
+/**
+ * v1.4: un modelo de auriculares de Apple o Beats. [codigo] = bytes [3..4] del anuncio (lista de CAPod,
+ * `pods/core/apple/ble/devices/`). [doble] = dos auriculares con caja; si no, una sola batería (cascos, Beats de cuello).
+ * [horas], [cargaHora], [cargasCaja]: datos de Apple que usa CAPod (`PodModel.kt`) para las estimaciones; null = no se sabe.
+ */
+data class Modelo(
+    val codigo: Int, val nombre: String, val familia: Familia, val doble: Boolean = true,
+    val horas: Float? = null, val cargaHora: Float? = null, val cargasCaja: Float? = null, val cargasMinimo: Boolean = false,
+)
+
 object Apple {
-    fun nombreModelo(m: Int) = when (m) {
-        0x0220 -> "AirPods (1.ª gen.)"
-        0x0F20 -> "AirPods (2.ª gen.)"
-        0x1320 -> "AirPods (3.ª gen.)"
-        0x0E20 -> "AirPods Pro"
-        0x1420 -> "AirPods Pro (2.ª gen.)"
-        0x0A20 -> "AirPods Max"
-        0 -> "AirPods"
-        else -> "Modelo 0x%04X".format(m)
-    }
+    /** Modelos conocidos (códigos de CAPod). Beats Studio 3 no está: su anuncio no lleva un código normal. */
+    val MODELOS: List<Modelo> = listOf(
+        Modelo(0x0220, "AirPods (1.ª gen.)", Familia.AIRPODS_1_2, horas = 5f, cargaHora = 2.4f, cargasCaja = 3.8f, cargasMinimo = true),
+        Modelo(0x0F20, "AirPods (2.ª gen.)", Familia.AIRPODS_1_2, horas = 5f, cargaHora = 2.4f, cargasCaja = 3.8f, cargasMinimo = true),
+        Modelo(0x1320, "AirPods (3.ª gen.)", Familia.AIRPODS_3, horas = 6f, cargaHora = 2.0f, cargasCaja = 4.0f),
+        Modelo(0x1920, "AirPods 4", Familia.AIRPODS_4, horas = 5f, cargaHora = 2.4f, cargasCaja = 5.0f),
+        Modelo(0x1B20, "AirPods 4 con cancelación de ruido", Familia.AIRPODS_4, horas = 5f, cargaHora = 2.4f, cargasCaja = 4.0f),
+        Modelo(0x3620, "AirPods (5.ª gen.)", Familia.AIRPODS_4, horas = 6f, cargaHora = 2.0f, cargasCaja = 4.0f),
+        Modelo(0x3020, "AirPods (5.ª gen.) con caja inalámbrica", Familia.AIRPODS_4, horas = 6f, cargaHora = 2.0f, cargasCaja = 4.0f),
+        Modelo(0x0E20, "AirPods Pro", Familia.PRO, horas = 5f, cargaHora = 2.4f),
+        Modelo(0x1420, "AirPods Pro (2.ª gen.)", Familia.PRO, horas = 6f, cargaHora = 2.0f, cargasCaja = 4.0f),
+        Modelo(0x2420, "AirPods Pro (2.ª gen.) USB-C", Familia.PRO, horas = 6f, cargaHora = 2.0f, cargasCaja = 4.0f),
+        Modelo(0x2720, "AirPods Pro 3", Familia.PRO, horas = 8f, cargaHora = 1.5f, cargasCaja = 2.0f),
+        Modelo(0x0A20, "AirPods Max", Familia.CASCOS, doble = false, horas = 20f, cargaHora = 0.9f),
+        Modelo(0x1F20, "AirPods Max USB-C", Familia.CASCOS, doble = false, horas = 20f, cargaHora = 0.9f),
+        Modelo(0x2D20, "AirPods Max 2", Familia.CASCOS, doble = false, horas = 20f, cargaHora = 0.9f),
+        Modelo(0x0B20, "Powerbeats Pro", Familia.BEATS),
+        Modelo(0x1D20, "Powerbeats Pro 2", Familia.BEATS),
+        Modelo(0x1220, "Beats Fit Pro", Familia.BEATS),
+        Modelo(0x1120, "Beats Studio Buds", Familia.BEATS),
+        Modelo(0x1620, "Beats Studio Buds +", Familia.BEATS),
+        Modelo(0x2620, "Beats Solo Buds", Familia.BEATS),
+        Modelo(0x0620, "Beats Solo 3", Familia.CASCOS, doble = false),
+        Modelo(0x0C20, "Beats Solo Pro", Familia.CASCOS, doble = false),
+        Modelo(0x2520, "Beats Solo 4", Familia.CASCOS, doble = false),
+        Modelo(0x1720, "Beats Studio Pro", Familia.CASCOS, doble = false),
+        Modelo(0x3820, "Beats 360", Familia.CASCOS, doble = false),
+        Modelo(0x1020, "Beats Flex", Familia.BEATS, doble = false),
+        Modelo(0x0520, "BeatsX", Familia.BEATS, doble = false),
+        Modelo(0x0320, "Powerbeats 3", Familia.BEATS, doble = false),
+        Modelo(0x0D20, "Powerbeats 4", Familia.BEATS, doble = false),
+    )
+
+    private val porCodigo = MODELOS.associateBy { it.codigo }
+
+    /** El modelo de un código, o null si no se conoce. */
+    fun modelo(codigo: Int): Modelo? = porCodigo[codigo]
+
+    fun nombreModelo(m: Int) = modelo(m)?.nombre ?: if (m == 0) "AirPods" else "Modelo 0x%04X".format(m)
 
     fun hex(b: ByteArray) = b.joinToString("") { "%02X".format(it.toInt() and 0xFF) }
 
@@ -76,6 +120,18 @@ object Apple {
         val banderas = u(7) shr 4
         val cajaN = u(7) and 0x0F
         val tapa = u(8)
+
+        // v1.4: cascos y Beats de cuello (una sola batería, CAPod `SingleApplePods`): pila en el nibble bajo de [6],
+        // carga en el bit 0 de las banderas y «puesto» en el bit 5 del estado (CAPod AirPodsMax `isBeingWorn`).
+        if (this.modelo(modelo)?.doble == false) {
+            val puesto = bit(estado, 5)
+            return Pods(
+                t = t, modelo = modelo, rssi = rssi, izq = pila(pilas and 0x0F), der = -1, caja = -1,
+                izqCarga = bit(banderas, 0), derCarga = false, cajaCarga = false,
+                izqEnCaja = false, derEnCaja = false, izqEnOreja = puesto, derEnOreja = false,
+                tapaAbierta = false, invertido = false, hex = hex(d), tapaSabida = false, fuente = "BLE", dir = dir,
+            )
+        }
 
         val emiteIzq = bit(estado, 5)            // CAPod: primaryPod / !areValuesFlipped
         val invertido = !emiteIzq
@@ -122,6 +178,7 @@ object Apple {
         fun f(c: Boolean, e: Boolean, o: Boolean, m: Boolean) = buildString {
             if (c) append(" carga"); append(if (e) " en caja" else " fuera"); if (o) append(" en oreja"); if (m) append(" mic")
         }
+        if (p.unico) return "[${p.fuente}] ${nombreModelo(p.modelo)} | batería ${b(p.izq)}${if (p.izqCarga) " carga" else ""}${if (p.izqEnOreja) " puestos" else ""}"
         val tapa = if (!p.tapaSabida) "?" else if (p.tapaAbierta) "abierta" else "cerrada"
         return "[${p.fuente}] ${nombreModelo(p.modelo)} | izq ${b(p.izq)}${f(p.izqCarga, p.izqEnCaja, p.izqEnOreja, p.mic == 1)} | " +
             "der ${b(p.der)}${f(p.derCarga, p.derEnCaja, p.derEnOreja, p.mic == 2)} | caja ${b(p.caja)}${if (p.cajaCarga) " carga" else ""} | " +

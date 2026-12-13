@@ -104,7 +104,7 @@ object Logica {
 
     /** Se desconectan los AirPods del movil. */
     fun alDesconectar(ultimo: Pods?, ahora: Long): List<Tipo> {
-        if (ultimo == null || ahora - ultimo.t > EDAD_MAX) return listOf(Tipo.DESCONEXION)
+        if (ultimo == null || ahora - ultimo.t > EDAD_MAX || ultimo.unico) return listOf(Tipo.DESCONEXION)
         val izqFuera = !ultimo.izqEnCaja
         val derFuera = !ultimo.derEnCaja
         return when {
@@ -132,7 +132,10 @@ object AvisosBateria {
         else if (baja(p.caja) && !caja) { caja = true; textos += "La caja de los AirPods tiene poca batería (${p.caja} %)" }
         val izqLlevado = !p.izqEnCaja
         if (p.izq >= REARMAR || p.izqCarga) izq = false
-        if (izqLlevado && baja(p.izq) && !p.izqCarga && !izq) { izq = true; textos += "El auricular izquierdo tiene poca batería (${p.izq} %)" }
+        if (izqLlevado && baja(p.izq) && !p.izqCarga && !izq) {
+            izq = true
+            textos += if (p.unico) "Los auriculares tienen poca batería (${p.izq} %)" else "El auricular izquierdo tiene poca batería (${p.izq} %)"
+        }
         val derLlevado = !p.derEnCaja
         if (p.der >= REARMAR || p.derCarga) der = false
         if (derLlevado && baja(p.der) && !p.derCarga && !der) { der = true; textos += "El auricular derecho tiene poca batería (${p.der} %)" }
@@ -152,27 +155,30 @@ fun haceTexto(ms: Long): String {
 }
 
 /**
- * Estimaciones de CAPod con los datos de Apple para AirPods 2 (`PodModel.AIRPODS_GEN2`: 5 h de música, carga 2,4/h,
- * la caja da al menos 3,8 cargas) y el reparto de la carga en tramos (`DrainModel.ChargeBand`: hasta 80 % a ritmo
- * completo, 80–90 % a la mitad, 90–100 % al 30 %). CAPod luego aprende el ritmo real; aquí se queda en el de fábrica.
+ * Estimaciones con los datos de Apple que usa CAPod (`PodModel.kt`: horas de música, carga por hora y cargas de la caja,
+ * por modelo, ver [Modelo]) y el reparto de la carga en tramos (`DrainModel.ChargeBand`: hasta 80 % a ritmo completo,
+ * 80–90 % a la mitad, 90–100 % al 30 %). v1.4: por modelo ([modelo] = código; por defecto AirPods 2.ª gen.).
+ * Si el modelo no tiene esos datos (Beats, modelo sin saber), no hay estimación (null).
  */
 object Estimacion {
-    private const val HORAS_MUSICA = 5f
-    private const val CARGA_POR_HORA = 2.4f
-    private const val CARGAS_CAJA = 3.8f
+    private const val AIRPODS_2 = 0x0F20
 
     /** Minutos de música que quedan con [pc] % (null si no se sabe). */
-    fun minutosRestantes(pc: Int): Int? = if (pc < 0) null else (pc / 100f * HORAS_MUSICA * 60).toInt()
+    fun minutosRestantes(pc: Int, modelo: Int = AIRPODS_2): Int? {
+        val h = Apple.modelo(modelo)?.horas ?: return null
+        return if (pc < 0) null else (pc / 100f * h * 60).toInt()
+    }
 
     /** Minutos hasta el 100 % cargando desde [pc] %. */
-    fun minutosHastaLleno(pc: Int): Int? {
+    fun minutosHastaLleno(pc: Int, modelo: Int = AIRPODS_2): Int? {
+        val porHora = Apple.modelo(modelo)?.cargaHora ?: return null
         if (pc < 0 || pc >= 100) return null
         val tramos = listOf(Triple(0f, 0.8f, 1f), Triple(0.8f, 0.9f, 0.5f), Triple(0.9f, 1f, 0.3f))
         var f = pc / 100f; var horas = 0f
         for ((desde, hasta, mult) in tramos) {
             if (f >= hasta) continue
             val ini = maxOf(f, desde)
-            horas += (hasta - ini) / (CARGA_POR_HORA * mult)
+            horas += (hasta - ini) / (porHora * mult)
             f = hasta
         }
         return Math.round(horas * 60)
@@ -181,15 +187,52 @@ object Estimacion {
     /** «2h 10m», «45m» (como CAPod). */
     fun duracion(min: Int): String = if (min >= 60) "${min / 60}h ${min % 60}m" else "${min}m"
 
-    /** La frase de las cargas que quedan en la caja (CAPod `caseCharges`, la cifra de Apple es un mínimo). */
-    fun cargasCaja(pc: Int): String? {
+    /** La frase de las cargas que quedan en la caja (CAPod `caseCharges`; con AirPods 1/2 la cifra de Apple es un mínimo). */
+    fun cargasCaja(pc: Int, modelo: Int = AIRPODS_2): String? {
+        val m = Apple.modelo(modelo) ?: return null
+        val cargas = m.cargasCaja ?: return null
         if (pc < 0) return null
         if (pc == 0) return "La caja está vacía, no quedan cargas para tus auriculares"
-        val n = kotlin.math.floor(CARGAS_CAJA * pc / 100f).toInt()
+        val n = kotlin.math.floor(cargas * pc / 100f).toInt()
+        val pre = if (m.cargasMinimo) "Al menos " else "Unas "
         return when {
             n < 1 -> "No está claro cuántas cargas completas quedan para ambos auriculares"
-            n == 1 -> "Al menos 1 carga completa más para ambos auriculares"
-            else -> "Al menos $n cargas completas más para ambos auriculares"
+            n == 1 -> "${pre}1 carga completa más para ambos auriculares"
+            else -> "$pre$n cargas completas más para ambos auriculares"
         }
+    }
+}
+
+/**
+ * v1.4: aprender solo el modelo de «tus» AirPods. Un anuncio cuenta si es de un modelo conocido, muy fuerte (señal ≥ [SENAL],
+ * a un palmo del móvil) y con la tapa abierta o un auricular puesto, y solo con unos AirPods conectados al móvil. Hacen falta
+ * [VECES] votos seguidos del mismo modelo, separados al menos [SEPARACION] y sin pasar [CADUCA] entre uno y otro. Si en la
+ * misma tanda hay dos modelos distintos que cumplen, no se sabe cuál es el tuyo: se empieza de cero.
+ */
+object Aprender {
+    const val SENAL = -55
+    const val VECES = 3
+    const val SEPARACION = 3_000L
+    const val CADUCA = 2 * 60_000L
+
+    data class Votos(val modelo: Int = 0, val veces: Int = 0, val ultimo: Long = 0)
+    /** [aprendido] = código del modelo si ya se sabe (0 si aún no). */
+    data class Paso(val votos: Votos, val aprendido: Int = 0)
+
+    fun cuenta(p: Pods): Boolean = Apple.modelo(p.modelo) != null && p.rssi >= SENAL &&
+        (p.unico || (p.tapaSabida && p.tapaAbierta) || p.izqEnOreja || p.derEnOreja)
+
+    fun paso(lista: List<Pods>, conectado: Boolean, v: Votos, ahora: Long): Paso {
+        if (!conectado) return Paso(v)
+        val modelos = lista.filter(::cuenta).map { it.modelo }.distinct()
+        if (modelos.isEmpty()) return Paso(v)
+        if (modelos.size > 1) return Paso(Votos())
+        val m = modelos[0]
+        val nv = when {
+            v.modelo != m || ahora - v.ultimo > CADUCA -> Votos(m, 1, ahora)
+            ahora - v.ultimo < SEPARACION -> v
+            else -> Votos(m, v.veces + 1, ahora)
+        }
+        return if (nv.veces >= VECES) Paso(Votos(), m) else Paso(nv)
     }
 }

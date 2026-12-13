@@ -4,40 +4,111 @@ import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
+import android.os.Build
+import android.os.Bundle
+import android.util.SizeF
+import android.view.View
 import android.widget.RemoteViews
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-/** Widget de escritorio: caja, izquierdo y derecho, con la hora del dato (no «hace X»: asi no se queda viejo). */
+/**
+ * v1.4: widget «Baterías», como el del iPhone: tarjeta redondeada con un aro por auricular y otro para la caja, su dibujo
+ * dentro y el % debajo; claro/oscuro solos (colores en res/values/colors.xml y values-night). Dos entradas en la lista de widgets:
+ * 4x2 ([AirPodsWidget], la misma clase que el widget de la v1.0–v1.3: los que ya estaban puestos pasan solos al aspecto
+ * nuevo) y 2x2 ([AirPodsWidgetPequeno]). Los dos se adaptan al tamaño: 4x1 (fila), 2x2 y 4x2.
+ * Se repinta cuando cambia el dato ([Motor]), al cambiar el modelo y al cambiar el tamaño.
+ */
 class AirPodsWidget : AppWidgetProvider() {
     override fun onUpdate(ctx: Context, m: AppWidgetManager, ids: IntArray) { Widget.pintar(ctx, m, ids) }
+    override fun onAppWidgetOptionsChanged(ctx: Context, m: AppWidgetManager, id: Int, o: Bundle) { Widget.pintar(ctx, m, intArrayOf(id)) }
+}
+
+class AirPodsWidgetPequeno : AppWidgetProvider() {
+    override fun onUpdate(ctx: Context, m: AppWidgetManager, ids: IntArray) { Widget.pintar(ctx, m, ids) }
+    override fun onAppWidgetOptionsChanged(ctx: Context, m: AppWidgetManager, id: Int, o: Bundle) { Widget.pintar(ctx, m, intArrayOf(id)) }
 }
 
 object Widget {
     fun actualizar(ctx: Context) {
-        val m = AppWidgetManager.getInstance(ctx)
-        val ids = m.getAppWidgetIds(ComponentName(ctx, AirPodsWidget::class.java))
+        val m = AppWidgetManager.getInstance(ctx) ?: return
+        val ids = m.getAppWidgetIds(ComponentName(ctx, AirPodsWidget::class.java)) +
+            m.getAppWidgetIds(ComponentName(ctx, AirPodsWidgetPequeno::class.java))
         if (ids.isNotEmpty()) pintar(ctx, m, ids)
     }
 
-    private fun pc(n: Int) = if (n < 0) "?" else "$n %"
+    /** Qué aspecto toca según el tamaño (dp): fila baja (4x1), pequeño (2x2) o ancho (4x2). Puro, con prueba. */
+    enum class Forma { FILA, PEQUENO, ANCHO }
+    fun forma(anchoDp: Int, altoDp: Int): Forma = when {
+        altoDp in 1 until 100 -> Forma.FILA
+        anchoDp in 1 until 220 -> Forma.PEQUENO
+        else -> Forma.ANCHO
+    }
+
+    /** Nivel del aro (0..10000) para un %; -1 (sin dato) = vacío. */
+    fun nivel(pc: Int): Int = if (pc < 0) 0 else pc.coerceIn(0, 100) * 100
+
+    /** Rueda verde y roja por debajo del 20 % (el mismo umbral que el aviso de batería baja), como el widget del iPhone. */
+    fun rojo(pc: Int) = pc in 0 until AvisosBateria.UMBRAL
+    private fun aro(pc: Int) = if (rojo(pc)) R.drawable.w_aro_rojo else R.drawable.w_aro_verde
+
+    private fun vistas(ctx: Context, layout: Int, p: Pods?, modelo: Int): RemoteViews {
+        val v = RemoteViews(ctx.packageName, layout)
+        val dib = Dibujos.de(modelo)
+        val unico = p?.unico == true || Apple.modelo(modelo)?.doble == false
+        fun celda(x: Celda, pc: Int, carga: Boolean, dibujo: Int?, visible: Boolean, nombre: String) {
+            v.setViewVisibility(x.celda, if (visible && dibujo != null) View.VISIBLE else View.GONE)
+            if (!visible || dibujo == null) return
+            v.setImageViewResource(x.dib, dibujo)
+            v.setImageViewResource(x.arco, aro(pc))
+            v.setInt(x.arco, "setImageLevel", nivel(pc))
+            v.setViewVisibility(x.rayo, if (carga) View.VISIBLE else View.GONE)
+            v.setTextViewText(x.pc, if (pc < 0) "–" else "$pc %")
+            v.setContentDescription(x.celda, "$nombre: " + (if (pc < 0) "sin dato" else "$pc %") + if (carga) ", cargando" else "")
+        }
+        celda(Celda.IZQ, p?.izq ?: -1, p?.izqCarga == true, dib.izq, true, if (unico) "Batería" else "Izquierdo")
+        celda(Celda.DER, p?.der ?: -1, p?.derCarga == true, dib.der, !unico, "Derecho")
+        celda(Celda.CAJA, p?.caja ?: -1, p?.cajaCarga == true, dib.caja, !unico, "Caja")
+        v.setTextViewText(R.id.wModelo, if (modelo == 0) "Mis AirPods" else Apple.nombreModelo(modelo))
+        v.setTextViewText(R.id.wHora, if (p == null) "Abre la caja" else {
+            val dia = if (System.currentTimeMillis() - p.t > 20 * 3600_000L) "EEE HH:mm" else "HH:mm"
+            SimpleDateFormat(dia, Locale("es", "ES")).format(Date(p.t))
+        })
+        v.setOnClickPendingIntent(R.id.wRaiz, Avisos.abrirApp(ctx))
+        return v
+    }
+
+    private enum class Celda(val celda: Int, val arco: Int, val dib: Int, val rayo: Int, val pc: Int) {
+        IZQ(R.id.wCeldaIzq, R.id.wArcoIzq, R.id.wDibIzq, R.id.wRayoIzq, R.id.wPcIzq),
+        DER(R.id.wCeldaDer, R.id.wArcoDer, R.id.wDibDer, R.id.wRayoDer, R.id.wPcDer),
+        CAJA(R.id.wCeldaCaja, R.id.wArcoCaja, R.id.wDibCaja, R.id.wRayoCaja, R.id.wPcCaja),
+    }
+
+    private fun layout(f: Forma) = when (f) {
+        Forma.FILA -> R.layout.widget_fila
+        Forma.PEQUENO -> R.layout.widget_pequeno
+        Forma.ANCHO -> R.layout.widget
+    }
 
     fun pintar(ctx: Context, m: AppWidgetManager, ids: IntArray) {
-        val p = Estado.get(ctx).ultimo
-        val v = RemoteViews(ctx.packageName, R.layout.widget)
-        if (p == null) {
-            v.setTextViewText(R.id.wIzq, "–"); v.setTextViewText(R.id.wDer, "–"); v.setTextViewText(R.id.wCaja, "–")
-            v.setTextViewText(R.id.wHora, "Abre la tapa cerca del móvil")
-        } else {
-            v.setTextViewText(R.id.wIzq, pc(p.izq)); v.setTextViewText(R.id.wDer, pc(p.der)); v.setTextViewText(R.id.wCaja, pc(p.caja))
-            v.setTextViewText(R.id.wLIzq, "Izq." + if (p.izqCarga) " · carga" else "")
-            v.setTextViewText(R.id.wLDer, "Der." + if (p.derCarga) " · carga" else "")
-            v.setTextViewText(R.id.wLCaja, "Caja" + if (p.cajaCarga) " · carga" else "")
-            val dia = if (System.currentTimeMillis() - p.t > 20 * 3600_000L) "EEE HH:mm" else "HH:mm"
-            v.setTextViewText(R.id.wHora, "Dato de las " + SimpleDateFormat(dia, Locale("es", "ES")).format(Date(p.t)))
+        val e = Estado.get(ctx)
+        val p = e.ultimo
+        val modelo = Dibujos.modeloQueSeVe(e, p)
+        ids.forEach { id ->
+            val v = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                // Android 12+: el sistema elige el aspecto que cabe en el tamaño real (y lo cambia solo al redimensionar).
+                RemoteViews(mapOf(
+                    SizeF(220f, 60f) to vistas(ctx, R.layout.widget_fila, p, modelo),
+                    SizeF(110f, 110f) to vistas(ctx, R.layout.widget_pequeno, p, modelo),
+                    SizeF(220f, 115f) to vistas(ctx, R.layout.widget, p, modelo),
+                ))
+            } else {
+                val o = m.getAppWidgetOptions(id)
+                val f = forma(o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH), o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT))
+                vistas(ctx, layout(f), p, modelo)
+            }
+            runCatching { m.updateAppWidget(id, v) }
         }
-        v.setOnClickPendingIntent(R.id.wRaiz, Avisos.abrirApp(ctx))
-        ids.forEach { m.updateAppWidget(it, v) }
     }
 }

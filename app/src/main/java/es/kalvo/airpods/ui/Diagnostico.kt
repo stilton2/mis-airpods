@@ -181,7 +181,8 @@ fun Diagnostico(alVolver: () -> Unit) {
             fila { f -> FilaInfo(f, "Escaneo y actividad", if (Vigia.activo) "En marcha: los AirPods están conectados"
                 else if (e.actividadHasta > System.currentTimeMillis()) "Escaneo parado · actividad hasta las ${hora(e.actividadHasta)} (la caja va en el vehículo)"
                 else "Parados: con los AirPods desconectados no se usa ni escaneo ni ubicación") }
-            fila { f -> FilaInfo(f, "Qué anuncios se leen", "Solo ${Apple.nombreModelo(e.modeloBle)} · de otros modelos descartados: ${Motor.ajenos}" +
+            fila { f -> FilaInfo(f, "Qué anuncios se leen", (if (e.modeloBle == 0) "Cualquier modelo (aún sin saber el tuyo; votos ${Motor.votosModelo} de ${es.kalvo.airpods.Aprender.VECES})"
+                else "Solo ${Apple.nombreModelo(e.modeloBle)} (${e.modeloOrigen.ifEmpty { "?" }})") + " · de otros modelos descartados: ${Motor.ajenos}" +
                 " · dirección reconocida: ${if (Motor.resueltos > 0) "sí (${Motor.resueltos})" else "aún no"}") }
         }
         grupo("Otros de Apple (no AirPods)", "otros") {
@@ -230,7 +231,7 @@ private fun informe(ctx: Context, vivos: List<Crudo>, reg: List<Linea>): String 
     appendLine("AAP: ${AapConexion.estado} via=${AapConexion.via} recibidos=${AapConexion.recibidos} error=${AapConexion.ultimoError} vigia=${Vigia.activo}")
     appendLine("Chip: filtro=${Escaneo.filtroPorHardware(ctx)} tandas=${Escaneo.tandasPorHardware(ctx)} rapido=${Escaneo.rapidoEnMarcha}")
     appendLine("v1.2: dobleToque izq=${e.dtIzq} der=${e.dtDer} pedido=${e.dtPedido} alReves=${e.dtAlReves} asistente=${e.asistente} reclamar=${e.reclamar} pulsAAP=${e.pulsacionesVistas > 0} botones=${Botones.activo()}/${Botones.dueno} ultimo=${Botones.ultimo}")
-    appendLine("v1.3: sinSoporteAAP=${AapConexion.sinSoporte(ctx)} modeloBle=0x%04X ajenos=${Motor.ajenos} resueltos=${Motor.resueltos} actividadHasta=${e.actividadHasta} dtVisto=${e.dtVisto} tonoSilenciado=${e.tonoSilenciado}".format(e.modeloBle))
+    appendLine("v1.3: sinSoporteAAP=${AapConexion.sinSoporte(ctx)} modeloBle=0x%04X origen=${e.modeloOrigen} ajenos=${Motor.ajenos} resueltos=${Motor.resueltos} actividadHasta=${e.actividadHasta} dtVisto=${e.dtVisto} tonoSilenciado=${e.tonoSilenciado}".format(e.modeloBle))
     appendLine("v1.2: olvido=${e.avisoOlvido} seguimiento=${Seguimiento.enMarcha} lejosDesde=${e.olvidoLejosDesde} quienLlama=${e.quienLlama} canal=${e.canalVoz} usoDesde=${e.usoDesde} seguido=${e.seguidoDesde}")
     appendLine("--- ajustes AAP ---")
     AapConexion.controles.entries.sortedBy { it.key }.forEach { appendLine("0x%02X: %s".format(it.key, it.value)) }

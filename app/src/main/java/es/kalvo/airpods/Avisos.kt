@@ -60,6 +60,7 @@ object Avisos {
 
     fun textoBaterias(p: Pods): String {
         fun b(n: Int) = if (n < 0) "?" else "$n %"
+        if (p.unico) return "Batería ${b(p.izq)}" + if (p.izqCarga) " · cargando" else ""
         return "Caja ${b(p.caja)}  ·  Izq. ${b(p.izq)}  ·  Der. ${b(p.der)}"
     }
 
@@ -91,7 +92,8 @@ object Avisos {
             }
             val fila = LinearLayout(app).apply {
                 orientation = LinearLayout.HORIZONTAL
-                addView(col("Izq.", p.izq, p.izqCarga)); addView(col("Caja", p.caja, p.cajaCarga)); addView(col("Der.", p.der, p.derCarga))
+                if (p.unico) addView(col("Batería", p.izq, p.izqCarga))
+                else { addView(col("Izq.", p.izq, p.izqCarga)); addView(col("Caja", p.caja, p.cajaCarga)); addView(col("Der.", p.der, p.derCarga)) }
             }
             val tarjeta = LinearLayout(app).apply {
                 orientation = LinearLayout.VERTICAL

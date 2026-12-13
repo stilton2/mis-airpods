@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Auricular izquierdo. Dibujo propio de Mis AirPods (GPL-3.0), hecho a mano con formas simples. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp" android:height="48dp" android:viewportWidth="100" android:viewportHeight="100">
+    <path android:fillColor="#FF8E949A" android:strokeColor="#FF8E949A" android:strokeWidth="6" android:pathData="M19,50a11,13 0 1,0 22,0a11,13 0 1,0 -22,0z" />
+    <path android:fillColor="#FF8E949A" android:strokeColor="#FF8E949A" android:strokeWidth="6" android:pathData="M29,48a25,25 0 1,0 50,0a25,25 0 1,0 -50,0z" />
+    <path android:fillColor="#FFE6E8EB" android:pathData="M19,50a11,13 0 1,0 22,0a11,13 0 1,0 -22,0z" />
+    <path android:fillColor="#FFFAFAFA" android:pathData="M29,48a25,25 0 1,0 50,0a25,25 0 1,0 -50,0z" />
+    <path android:fillColor="#FF5F6368" android:pathData="M21,50a4,6.5 0 1,0 8,0a4,6.5 0 1,0 -8,0z" />
+    <path android:fillColor="#FFC9CDD1" android:pathData="M47,48a9,9 0 1,0 18,0a9,9 0 1,0 -18,0z" />
+    <path android:fillColor="#FFFAFAFA" android:pathData="M51,48a5,5 0 1,0 10,0a5,5 0 1,0 -10,0z" />
+</vector>

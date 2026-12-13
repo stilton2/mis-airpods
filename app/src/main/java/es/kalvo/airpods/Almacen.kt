@@ -205,8 +205,28 @@ class Estado(ctx: Context) {
      * huella cambia y se vuelve a intentar con todos los reintentos.
      */
     var aapSinSoporte: String get() = s("aapSinSoporte", ""); set(v) = ps("aapSinSoporte", v)
-    /** Modelo BLE de «nuestros» AirPods (0x0F20 = AirPods 2.ª gen., el modelo por defecto). Anuncios de otros modelos se ignoran. */
-    var modeloBle: Int get() = i("modeloBle", 0x0F20); set(v) = pi("modeloBle", v)
+    /**
+     * Modelo BLE de «tus» AirPods (código de [Apple.MODELOS]); 0 = aún no se sabe (entonces vale cualquiera, con el pegado
+     * de [Logica.elegir]). Anuncios de otros modelos se ignoran. v1.4: ya no es fijo; se aprende solo ([Aprender]) o se
+     * elige en Detalles. Al pasar de la v1.3 (que solo leía AirPods 2.ª gen.) se conserva 0x0F20 si el último dato era de ese modelo.
+     */
+    var modeloBle: Int
+        get() { migrarModelo(); return i("modelo", 0) }
+        set(v) = pi("modelo", v)
+    /** De dónde sale [modeloBle]: «auto» (aprendido), «manual» (elegido en Detalles), «v13» (de la versión anterior) o «». */
+    var modeloOrigen: String
+        get() { migrarModelo(); return s("modeloOrigen", "") }
+        set(v) = ps("modeloOrigen", v)
+
+    private fun migrarModelo() {
+        if (p.contains("modelo")) return
+        val antes = p.contains("u_t") && p.getInt("u_modelo", 0) == 0x0F20
+        p.edit().putInt("modelo", if (antes) 0x0F20 else 0).putString("modeloOrigen", if (antes) "v13" else "").apply()
+    }
+
+    // ---------- v1.4 ----------
+    /** Notificación fija con la batería mientras los AirPods están conectados (si no, una mínima: Android la exige). */
+    var notifBateria: Boolean get() = b("notifBateria", true); set(v) = pb("notifBateria", v)
     /** Lo último que se vio mandar al doble toque sin música (botón multimedia) y cuándo. */
     var dtVisto: String get() = s("dtVisto", ""); set(v) = ps("dtVisto", v)
     var dtVistoT: Long get() = l("dtVistoT"); set(v) = pl("dtVistoT", v)

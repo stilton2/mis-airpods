@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Caja. Dibujo propio de Mis AirPods (GPL-3.0), hecho a mano con formas simples. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp" android:height="48dp" android:viewportWidth="100" android:viewportHeight="100">
+    <path android:fillColor="#FF8E949A" android:strokeColor="#FF8E949A" android:strokeWidth="6" android:pathData="M40,27h20a20,20 0 0,1 20,20v8a20,20 0 0,1 -20,20h-20a20,20 0 0,1 -20,-20v-8a20,20 0 0,1 20,-20z" />
+    <path android:fillColor="#FFFAFAFA" android:pathData="M40,27h20a20,20 0 0,1 20,20v8a20,20 0 0,1 -20,20h-20a20,20 0 0,1 -20,-20v-8a20,20 0 0,1 20,-20z" />
+    <path android:fillColor="#FFC9CDD1" android:pathData="M22.3,43h55.4a0.8,0.8 0 0,1 0.8,0.8v1.33227e-15a0.8,0.8 0 0,1 -0.8,0.8h-55.4a0.8,0.8 0 0,1 -0.8,-0.8v-1.33227e-15a0.8,0.8 0 0,1 0.8,-0.8z" />
+    <path android:fillColor="#FF8BC34A" android:pathData="M47.8,60a2.2,2.2 0 1,0 4.4,0a2.2,2.2 0 1,0 -4.4,0z" />
+</vector>

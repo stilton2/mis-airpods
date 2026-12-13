@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Cascos de diadema. Dibujo propio de Mis AirPods (GPL-3.0), hecho a mano con formas simples. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp" android:height="48dp" android:viewportWidth="100" android:viewportHeight="100">
+    <path android:strokeColor="#FF8E949A" android:strokeWidth="13" android:strokeLineCap="round" android:pathData="M22,44C22,12 78,12 78,44" />
+    <path android:fillColor="#FF8E949A" android:strokeColor="#FF8E949A" android:strokeWidth="6" android:pathData="M20,46h4a10,10 0 0,1 10,10v22a10,10 0 0,1 -10,10h-4a10,10 0 0,1 -10,-10v-22a10,10 0 0,1 10,-10z" />
+    <path android:fillColor="#FF8E949A" android:strokeColor="#FF8E949A" android:strokeWidth="6" android:pathData="M76,46h4a10,10 0 0,1 10,10v22a10,10 0 0,1 -10,10h-4a10,10 0 0,1 -10,-10v-22a10,10 0 0,1 10,-10z" />
+    <path android:strokeColor="#FFFAFAFA" android:strokeWidth="7" android:strokeLineCap="round" android:pathData="M22,44C22,12 78,12 78,44" />
+    <path android:fillColor="#FFFAFAFA" android:pathData="M20,46h4a10,10 0 0,1 10,10v22a10,10 0 0,1 -10,10h-4a10,10 0 0,1 -10,-10v-22a10,10 0 0,1 10,-10z" />
+    <path android:fillColor="#FFFAFAFA" android:pathData="M76,46h4a10,10 0 0,1 10,10v22a10,10 0 0,1 -10,10h-4a10,10 0 0,1 -10,-10v-22a10,10 0 0,1 10,-10z" />
+    <path android:fillColor="#FF5F6368" android:pathData="M32.5,50h0a2.5,2.5 0 0,1 2.5,2.5v29a2.5,2.5 0 0,1 -2.5,2.5h-0a2.5,2.5 0 0,1 -2.5,-2.5v-29a2.5,2.5 0 0,1 2.5,-2.5z" />
+    <path android:fillColor="#FF5F6368" android:pathData="M67.5,50h0a2.5,2.5 0 0,1 2.5,2.5v29a2.5,2.5 0 0,1 -2.5,2.5h-0a2.5,2.5 0 0,1 -2.5,-2.5v-29a2.5,2.5 0 0,1 2.5,-2.5z" />
+    <path android:fillColor="#FFC9CDD1" android:pathData="M21.5,41h1a1.5,1.5 0 0,1 1.5,1.5v3a1.5,1.5 0 0,1 -1.5,1.5h-1a1.5,1.5 0 0,1 -1.5,-1.5v-3a1.5,1.5 0 0,1 1.5,-1.5z" />
+    <path android:fillColor="#FFC9CDD1" android:pathData="M77.5,41h1a1.5,1.5 0 0,1 1.5,1.5v3a1.5,1.5 0 0,1 -1.5,1.5h-1a1.5,1.5 0 0,1 -1.5,-1.5v-3a1.5,1.5 0 0,1 1.5,-1.5z" />
+</vector>

@@ -1,6 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="widget_fondo">#F2F4F7</color>
-    <color name="widget_texto">#1B1B1F</color>
-    <color name="widget_texto2">#5C5F66</color>
+    <!-- v1.4: widget «Baterías», modo claro (colores propios; los mismos verde/ámbar que la app). -->
+    <color name="widget_fondo">#FFFFFFFF</color>
+    <color name="widget_texto">#FF161D1C</color>
+    <color name="widget_texto2">#FF5B6563</color>
+    <color name="widget_pista">#FFE3EAE8</color>
+    <color name="widget_verde">#FF2E7D32</color>
+    <color name="widget_rojo">#FFBA1A1A</color>
 </resources>

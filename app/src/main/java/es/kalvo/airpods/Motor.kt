@@ -29,8 +29,38 @@ object Motor {
     @Volatile var ajenos = 0; private set
     @Volatile var resueltos = 0; private set
 
+    /** v1.4: votos para aprender el modelo de «tus» AirPods (en memoria; solo mientras no se sabe). */
+    @Volatile private var votos = Aprender.Votos()
+    /** Para la pantalla: cuántos votos lleva el aprendizaje del modelo (0..[Aprender.VECES]). */
+    val votosModelo get() = votos.veces
+
+    /** v1.4: elegido a mano en Detalles (o 0 = «Detectar»: se vuelve a aprender). */
+    fun elegirModelo(ctx: Context, codigo: Int) {
+        val e = Estado.get(ctx)
+        synchronized(lock) {
+            votos = Aprender.Votos()
+            pegado = null
+            e.modeloBle = codigo
+            e.modeloOrigen = if (codigo == 0) "" else "manual"
+        }
+        Db.get(ctx).anotar(if (codigo == 0) "Modelo: a detectar de nuevo" else "Modelo elegido a mano: ${Apple.nombreModelo(codigo)}")
+        Widget.actualizar(ctx)
+        Cambios.avisar()
+    }
+
     fun anuncios(ctx: Context, lista: List<Pods>) {
         val e = Estado.get(ctx)
+        if (e.modeloBle == 0) synchronized(lock) {
+            val antes = votos.veces
+            val paso = Aprender.paso(lista, e.conectado, votos, System.currentTimeMillis())
+            votos = paso.votos
+            if (paso.aprendido != 0) {
+                e.modeloBle = paso.aprendido; e.modeloOrigen = "auto"; pegado = null
+                Db.get(ctx).anotar("Modelo aprendido: ${Apple.nombreModelo(paso.aprendido)}")
+                Widget.actualizar(ctx)
+            }
+            if (paso.aprendido != 0 || votos.veces != antes) Cambios.avisar()
+        }
         val el = synchronized(lock) {
             val antes = pegado
             val r = Logica.elegir(lista, e.modeloBle, e.direccion, antes, System.currentTimeMillis())

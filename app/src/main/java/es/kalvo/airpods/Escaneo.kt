@@ -72,7 +72,8 @@ object Escaneo {
         return runCatching { ad.bondedDevices.any { esNuestros(ctx, it) } }.getOrDefault(false)
     }
 
-    fun esAirPods(nombre: String?) = nombre != null && nombre.contains("airpods", ignoreCase = true)
+    /** v1.4: también Beats (Powerbeats, Beats Fit Pro…), que la app ya sabe leer. */
+    fun esAirPods(nombre: String?) = nombre != null && (nombre.contains("airpods", ignoreCase = true) || nombre.contains("beats", ignoreCase = true))
 
     /** v1.2: por el nombre o por la dirección guardada (por si se les cambia el nombre y ya no pone «AirPods»). */
     @SuppressLint("MissingPermission")

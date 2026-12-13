@@ -1,6 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="widget_fondo">#262A30</color>
-    <color name="widget_texto">#EDEDED</color>
-    <color name="widget_texto2">#B0B4BB</color>
+    <!-- v1.4: widget «Baterías», modo oscuro. -->
+    <color name="widget_fondo">#FF1A2120</color>
+    <color name="widget_texto">#FFDDE4E2</color>
+    <color name="widget_texto2">#FFA9B4B1</color>
+    <color name="widget_pista">#FF303635</color>
+    <color name="widget_verde">#FF86D08F</color>
+    <color name="widget_rojo">#FFFFB4AB</color>
 </resources>

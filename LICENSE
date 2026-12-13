@@ -8,14 +8,18 @@ or FITNESS FOR A PARTICULAR PURPOSE. The full licence text is in the COPYING fil
 (https://www.gnu.org/licenses/gpl-3.0.html).
 
 Since v1.1 this app is a derivative work of CAPod (https://github.com/d4rken-org/capod,
-by d4rken, GPL-3.0). Copied or adapted from CAPod:
+by d4rken, GPL-3.0). Still copied or adapted from CAPod:
   - the reading over classic Bluetooth (AAP protocol, L2CAP PSM 0x1001),
   - the BLE scan filter/settings and the meaning of the advertisement bits,
+  - the list of model codes (bytes 3-4 of the advertisement) and the battery data per
+    model used for the estimates (listening hours, charge rate, case charges),
   - the hidden-API helper (HiddenApiBypass/ArtMirror/NeverCall; CAPod bases it on
     LSPosed/AndroidHiddenApiBypass, Apache-2.0),
-  - the look of the main screen, the blue theme colours and the AirPods drawings
-    (res/drawable-*/capod_airpods_*.png),
-  - battery estimates and the case-charges sentence.
+  - battery estimates (charge bands) and the case-charges sentence.
+No longer from CAPod since v1.4: the look of the main screen, the theme colours and the
+AirPods drawings. v1.4 has its own design, its own colours and its own drawings
+(res/drawable/dib_*.xml, simple vector shapes made for this app); CAPod's PNG drawings
+were removed. Small line icons from Material Icons (Google, Apache-2.0) are still used.
 Changes from CAPod are listed in CHANGELOG.md.
 
 v1.0 (no CAPod code) was MIT. "AirPods" is a trademark of Apple Inc.; this app is not

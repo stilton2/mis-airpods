@@ -12,55 +12,55 @@ import androidx.compose.ui.graphics.Color
 import es.kalvo.airpods.R
 
 /**
- * v1.1 (S-AB): colores de CAPod (tema «azul» por defecto, `common/theming/CapodColorsBlue.kt`, GPL-3.0),
- * para que Inicio se parezca a CAPod: fondo oscuro, tarjetas con tinte azul, etiquetas amarillas (secondaryContainer).
- * Sigue el modo claro/oscuro del móvil; movimiento y formas de Material 3 Expressive (skill estilo-simple-android).
+ * v1.4: colores propios de Mis AirPods (verde azulado, como el icono), ya no los de CAPod. Sigue el modo claro/oscuro
+ * del móvil; movimiento y formas de Material 3 Expressive (skill estilo-simple-android).
  */
-private val CapodOscuro = darkColorScheme(
-    primary = Color(0xFF3F7AFF), onPrimary = Color(0xFF002A78), primaryContainer = Color(0xFF003EA7), onPrimaryContainer = Color(0xFFDAE2FF),
-    secondary = Color(0xFFE9C426), onSecondary = Color(0xFF3B2F00), secondaryContainer = Color(0xFF564500), onSecondaryContainer = Color(0xFFFFE16C),
-    tertiary = Color(0xFF33E286), onTertiary = Color(0xFF00391B), tertiaryContainer = Color(0xFF005229), onTertiaryContainer = Color(0xFF5CFFA0),
-    error = Color(0xFFFFB4A9), onError = Color(0xFF680003), errorContainer = Color(0xFF930006), onErrorContainer = Color(0xFFFFDAD4),
-    background = Color(0xFF1B1B1F), onBackground = Color(0xFFE3E1E6), surface = Color(0xFF1B1B1F), onSurface = Color(0xFFE3E1E6),
-    surfaceVariant = Color(0xFF44464E), onSurfaceVariant = Color(0xFFC6C6D0), outline = Color(0xFF8F909A), outlineVariant = Color(0xFF45464F),
-    inverseSurface = Color(0xFFE3E1E6), inverseOnSurface = Color(0xFF1B1B1F), inversePrimary = Color(0xFF0054D9), scrim = Color(0xFF000000),
-    surfaceDim = Color(0xFF131316), surfaceBright = Color(0xFF39393C), surfaceContainerLowest = Color(0xFF0D0E11),
-    surfaceContainerLow = Color(0xFF1F1F23), surfaceContainer = Color(0xFF1F1F23), surfaceContainerHigh = Color(0xFF292A2D),
-    surfaceContainerHighest = Color(0xFF343438), surfaceTint = Color(0xFF3F7AFF),
+private val Oscuro = darkColorScheme(
+    primary = Color(0xFF80D5CE), onPrimary = Color(0xFF003734), primaryContainer = Color(0xFF00504C), onPrimaryContainer = Color(0xFF9DF2EA),
+    secondary = Color(0xFFB0CCC8), onSecondary = Color(0xFF1C3532), secondaryContainer = Color(0xFF324B48), onSecondaryContainer = Color(0xFFCCE8E4),
+    tertiary = Color(0xFFAECAE6), onTertiary = Color(0xFF16334A), tertiaryContainer = Color(0xFF2E4A62), onTertiaryContainer = Color(0xFFCCE5FF),
+    error = Color(0xFFFFB4AB), onError = Color(0xFF690005), errorContainer = Color(0xFF93000A), onErrorContainer = Color(0xFFFFDAD6),
+    background = Color(0xFF0E1514), onBackground = Color(0xFFDDE4E2), surface = Color(0xFF0E1514), onSurface = Color(0xFFDDE4E2),
+    surfaceVariant = Color(0xFF3F4947), onSurfaceVariant = Color(0xFFBEC9C6), outline = Color(0xFF889391), outlineVariant = Color(0xFF3F4947),
+    inverseSurface = Color(0xFFDDE4E2), inverseOnSurface = Color(0xFF2B3231), inversePrimary = Color(0xFF006A65), scrim = Color(0xFF000000),
+    surfaceDim = Color(0xFF0E1514), surfaceBright = Color(0xFF343B3A), surfaceContainerLowest = Color(0xFF09100F),
+    surfaceContainerLow = Color(0xFF161D1C), surfaceContainer = Color(0xFF1A2120), surfaceContainerHigh = Color(0xFF252B2A),
+    surfaceContainerHighest = Color(0xFF303635), surfaceTint = Color(0xFF80D5CE),
 )
 
-private val CapodClaro = lightColorScheme(
-    primary = Color(0xFF3F7AFF), onPrimary = Color(0xFFFFFFFF), primaryContainer = Color(0xFFDAE2FF), onPrimaryContainer = Color(0xFF00174B),
-    secondary = Color(0xFF715C00), onSecondary = Color(0xFFFFFFFF), secondaryContainer = Color(0xFFFFE16C), onSecondaryContainer = Color(0xFF231B00),
-    tertiary = Color(0xFF006D39), onTertiary = Color(0xFFFFFFFF), tertiaryContainer = Color(0xFF5CFFA0), onTertiaryContainer = Color(0xFF00210D),
-    error = Color(0xFFBA1B1B), onError = Color(0xFFFFFFFF), errorContainer = Color(0xFFFFDAD4), onErrorContainer = Color(0xFF410001),
-    background = Color(0xFFFEFBFF), onBackground = Color(0xFF1B1B1F), surface = Color(0xFFFEFBFF), onSurface = Color(0xFF1B1B1F),
-    surfaceVariant = Color(0xFFE2E2EC), onSurfaceVariant = Color(0xFF44464E), outline = Color(0xFF75767F), outlineVariant = Color(0xFFC5C6D0),
-    inverseSurface = Color(0xFF303033), inverseOnSurface = Color(0xFFF2F0F5), inversePrimary = Color(0xFFB1C5FF), scrim = Color(0xFF000000),
-    surfaceDim = Color(0xFFDBD9DD), surfaceBright = Color(0xFFFBF8FD), surfaceContainerLowest = Color(0xFFFFFFFF),
-    surfaceContainerLow = Color(0xFFF5F3F7), surfaceContainer = Color(0xFFEFEDF1), surfaceContainerHigh = Color(0xFFE9E7EC),
-    surfaceContainerHighest = Color(0xFFE4E2E6), surfaceTint = Color(0xFF3F7AFF),
+private val Claro = lightColorScheme(
+    primary = Color(0xFF006A65), onPrimary = Color(0xFFFFFFFF), primaryContainer = Color(0xFF9DF2EA), onPrimaryContainer = Color(0xFF00201E),
+    secondary = Color(0xFF4A6360), onSecondary = Color(0xFFFFFFFF), secondaryContainer = Color(0xFFCCE8E4), onSecondaryContainer = Color(0xFF051F1D),
+    tertiary = Color(0xFF46617A), onTertiary = Color(0xFFFFFFFF), tertiaryContainer = Color(0xFFCCE5FF), onTertiaryContainer = Color(0xFF001E31),
+    error = Color(0xFFBA1A1A), onError = Color(0xFFFFFFFF), errorContainer = Color(0xFFFFDAD6), onErrorContainer = Color(0xFF410002),
+    background = Color(0xFFF4FBF9), onBackground = Color(0xFF161D1C), surface = Color(0xFFF4FBF9), onSurface = Color(0xFF161D1C),
+    surfaceVariant = Color(0xFFDAE5E2), onSurfaceVariant = Color(0xFF3F4947), outline = Color(0xFF6F7977), outlineVariant = Color(0xFFBEC9C6),
+    inverseSurface = Color(0xFF2B3231), inverseOnSurface = Color(0xFFECF2F0), inversePrimary = Color(0xFF80D5CE), scrim = Color(0xFF000000),
+    surfaceDim = Color(0xFFD5DBDA), surfaceBright = Color(0xFFF4FBF9), surfaceContainerLowest = Color(0xFFFFFFFF),
+    surfaceContainerLow = Color(0xFFEFF5F3), surfaceContainer = Color(0xFFE9EFED), surfaceContainerHigh = Color(0xFFE3EAE8),
+    surfaceContainerHighest = Color(0xFFDDE4E2), surfaceTint = Color(0xFF006A65),
 )
 
 @Composable
 fun Tema(contenido: @Composable () -> Unit) {
-    val colores = if (isSystemInDarkTheme()) CapodOscuro else CapodClaro
+    val colores = if (isSystemInDarkTheme()) Oscuro else Claro
     MaterialExpressiveTheme(colorScheme = colores, motionScheme = MotionScheme.expressive(), content = contenido)
 }
 
-/** Colores de nivel de batería de CAPod (`BatteryColors.kt`): naranja de aviso fijo; crítico = error; bien = primario. */
+/**
+ * v1.4: color del aro de batería, propio y como el widget de baterías del iPhone: verde, y rojo por debajo del 20 %
+ * (el umbral del aviso de batería baja). El mismo criterio usa el widget (res/values/colors.xml y values-night).
+ */
 @Composable
 fun colorPila(pc: Int): Color = when {
     pc < 0 -> MaterialTheme.colorScheme.surfaceVariant
-    pc < 15 -> MaterialTheme.colorScheme.error
-    pc <= 30 -> if (isSystemInDarkTheme()) Color(0xFFFFA726) else Color(0xFF874400)
-    else -> MaterialTheme.colorScheme.primary
+    pc < es.kalvo.airpods.AvisosBateria.UMBRAL -> MaterialTheme.colorScheme.error
+    else -> colores(Tono.OK).fuerte
 }
 
 @Composable
 fun colorTextoPila(pc: Int): Color = when {
-    pc in 0 until 15 -> MaterialTheme.colorScheme.error
-    pc in 15..30 -> if (isSystemInDarkTheme()) Color(0xFFFFCC80) else Color(0xFF522300)
+    pc in 0 until es.kalvo.airpods.AvisosBateria.UMBRAL -> MaterialTheme.colorScheme.error
     else -> MaterialTheme.colorScheme.onSurface
 }
 
