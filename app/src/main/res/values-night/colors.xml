@@ -7,4 +7,8 @@
     <color name="widget_pista">#FF303635</color>
     <color name="widget_verde">#FF86D08F</color>
     <color name="widget_rojo">#FFFFB4AB</color>
+    <!-- v1.4.1: widget con los AirPods desconectados (gris oscuro en claro y en oscuro). -->
+    <color name="widget_apagado_fondo">#FF2A2E2D</color>
+    <color name="widget_apagado_texto">#FF8E9795</color>
+    <color name="widget_apagado_aro">#FF6F7876</color>
 </resources>

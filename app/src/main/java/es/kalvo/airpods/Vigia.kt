@@ -71,6 +71,8 @@ class Vigia : Service() {
             val texto = p?.let { Avisos.textoBaterias(it) } ?: "Leyendo la batería…"
             return Notification.Builder(ctx, CANAL).setSmallIcon(R.drawable.ic_notif)
                 .setContentTitle("AirPods conectados").setContentText(texto).setOngoing(true)
+                .setStyle(Notification.DecoratedCustomViewStyle())   // v1.4.1: ruedas como el widget y la app
+                .setCustomContentView(Widget.notificacion(ctx, p)).setCustomBigContentView(Widget.notificacion(ctx, p))
                 .setContentIntent(Avisos.abrirApp(ctx)).build()
         }
 

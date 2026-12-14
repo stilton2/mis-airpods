@@ -38,7 +38,7 @@ object Lanzador {
     /** Las opciones fijas + las apps de asistente que hay en el móvil. «Otra app» se elige aparte. */
     fun opciones(ctx: Context): List<Opcion> {
         val pm = ctx.packageManager
-        val l = mutableListOf(Opcion(VOZ, "Asistente de voz del móvil", "Gemini escuchando (asistente de Google)"))
+        val l = mutableListOf(Opcion(VOZ, "Asistente de voz del móvil", "Abre Gemini (o el asistente de Google)"))
         val vistos = mutableSetOf<String>()
         for (a in ACCIONES) {
             val r = runCatching { pm.queryIntentActivities(Intent(a), 0) }.getOrDefault(emptyList())
@@ -76,7 +76,9 @@ object Lanzador {
     fun intent(ctx: Context, id: String): Intent? = when {
         // v1.3.1: sin paquete Android pregunta (Google / Home Assistant…); con la pantalla exacta guardada Google abría
         // HandsFreeActivity, que se cierra sola. Con solo el paquete, Google elige su pantalla actual (Gemini escuchando).
-        id == VOZ -> Intent(Intent.ACTION_VOICE_COMMAND).let { v ->
+        // v1.4.1: desde segundo plano (doble toque) la ventanita de Google se cerraba sola y no se veía nada; abrir la app de
+        // Gemini sí funciona. Si no está Gemini, el camino de antes (VOICE_COMMAND a Google, o el que elija Android).
+        id == VOZ -> ctx.packageManager.getLaunchIntentForPackage(GEMINI) ?: Intent(Intent.ACTION_VOICE_COMMAND).let { v ->
             val g = Intent(v).setPackage(GOOGLE)
             if (resuelve(ctx, g)) g else v
         }

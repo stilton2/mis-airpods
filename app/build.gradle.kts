@@ -14,8 +14,8 @@ android {
         applicationId = "es.kalvo.airpods"
         minSdk = 30
         targetSdk = 36
-        versionCode = 6
-        versionName = "1.4"
+        versionCode = 7
+        versionName = "1.4.1"
     }
 
     // Release signing: only if `firma.properties` exists in the project root (never committed). Same scheme as escaner-qr.

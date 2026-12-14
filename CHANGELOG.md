@@ -150,3 +150,12 @@ Desde esta versión el código es público (GPL-3.0). Diseño propio, más model
 - `LICENSE` y `README.md`: qué sigue viniendo de CAPod (protocolo AAP, filtro y bits BLE, códigos de modelo y datos de batería,
   HiddenApiBypass, estimaciones) y qué ya no (aspecto, colores, dibujos).
 - Pruebas nuevas: `V14Test` (18). Total 98, 0 fallos.
+
+## 1.4.1 (versionCode 7, 2026-12-14)
+- **Widget en gris oscuro con los AirPods desconectados** del móvil: fondo gris oscuro, ruedas grises, dibujos apagados, sin rayo de
+  carga y «Desconectados · hora» donde cabe. Con los AirPods conectados vuelve a su color. Se repinta al conectar y desconectar
+  (`Widget.kt` `vistas(…, conectado)`, `Motor.conexion`; `widget_fondo_apagado.xml`, `w_aro_gris.xml`, colores `widget_apagado_*`).
+- **«Asistente de voz del móvil» en el doble toque no abría nada**: desde segundo plano la ventanita de Gemini de la app de Google
+  se cerraba sola. Ahora abre la app de Gemini (lo que ya funcionaba eligiendo «Gemini»); sin Gemini, el camino de antes (`Botones.kt`).
+- **Notificación «AirPods conectados» con el aspecto nuevo**: las mismas ruedas con dibujo y % que el widget (`Widget.notificacion`,
+  `Vigia.aviso`, `DecoratedCustomViewStyle`). El texto de siempre queda para la pantalla de bloqueo y la accesibilidad.

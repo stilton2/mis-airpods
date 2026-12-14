@@ -246,6 +246,7 @@ object Motor {
                 if (e.usoDesde > 0) aplicarUso(ctx, e, false, minOf(System.currentTimeMillis(), maxOf(e.usoVisto, e.usoDesde) + 60_000))
             }
         }
+        Widget.actualizar(ctx)   // v1.4.1: color del widget según conectados o no
         Cambios.avisar()
     }
 

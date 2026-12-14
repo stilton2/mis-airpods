@@ -51,30 +51,43 @@ object Widget {
 
     /** Rueda verde y roja por debajo del 20 % (el mismo umbral que el aviso de batería baja), como el widget del iPhone. */
     fun rojo(pc: Int) = pc in 0 until AvisosBateria.UMBRAL
-    private fun aro(pc: Int) = if (rojo(pc)) R.drawable.w_aro_rojo else R.drawable.w_aro_verde
+    private fun aro(pc: Int, conectado: Boolean) = when {
+        !conectado -> R.drawable.w_aro_gris
+        rojo(pc) -> R.drawable.w_aro_rojo
+        else -> R.drawable.w_aro_verde
+    }
 
-    private fun vistas(ctx: Context, layout: Int, p: Pods?, modelo: Int): RemoteViews {
+    /** v1.4.1: con los AirPods desconectados del móvil el widget se pone en gris oscuro (última batería conocida, apagada). */
+    private fun vistas(ctx: Context, layout: Int, p: Pods?, modelo: Int, conectado: Boolean): RemoteViews {
         val v = RemoteViews(ctx.packageName, layout)
+        v.setInt(R.id.wRaiz, "setBackgroundResource", if (conectado) R.drawable.widget_fondo else R.drawable.widget_fondo_apagado)
+        val texto = ctx.getColor(if (conectado) R.color.widget_texto else R.color.widget_apagado_texto)
+        val texto2 = ctx.getColor(if (conectado) R.color.widget_texto2 else R.color.widget_apagado_texto)
         val dib = Dibujos.de(modelo)
         val unico = p?.unico == true || Apple.modelo(modelo)?.doble == false
         fun celda(x: Celda, pc: Int, carga: Boolean, dibujo: Int?, visible: Boolean, nombre: String) {
             v.setViewVisibility(x.celda, if (visible && dibujo != null) View.VISIBLE else View.GONE)
             if (!visible || dibujo == null) return
             v.setImageViewResource(x.dib, dibujo)
-            v.setImageViewResource(x.arco, aro(pc))
+            v.setImageViewResource(x.arco, aro(pc, conectado))
+            v.setInt(x.dib, "setImageAlpha", if (conectado) 255 else 110)
+            v.setTextColor(x.pc, texto)
             v.setInt(x.arco, "setImageLevel", nivel(pc))
-            v.setViewVisibility(x.rayo, if (carga) View.VISIBLE else View.GONE)
+            v.setViewVisibility(x.rayo, if (carga && conectado) View.VISIBLE else View.GONE)
             v.setTextViewText(x.pc, if (pc < 0) "–" else "$pc %")
-            v.setContentDescription(x.celda, "$nombre: " + (if (pc < 0) "sin dato" else "$pc %") + if (carga) ", cargando" else "")
+            v.setContentDescription(x.celda, "$nombre: " + (if (pc < 0) "sin dato" else "$pc %") +
+                (if (carga && conectado) ", cargando" else "") + if (conectado) "" else ", desconectados")
         }
         celda(Celda.IZQ, p?.izq ?: -1, p?.izqCarga == true, dib.izq, true, if (unico) "Batería" else "Izquierdo")
         celda(Celda.DER, p?.der ?: -1, p?.derCarga == true, dib.der, !unico, "Derecho")
         celda(Celda.CAJA, p?.caja ?: -1, p?.cajaCarga == true, dib.caja, !unico, "Caja")
         v.setTextViewText(R.id.wModelo, if (modelo == 0) "Mis AirPods" else Apple.nombreModelo(modelo))
-        v.setTextViewText(R.id.wHora, if (p == null) "Abre la caja" else {
+        v.setTextViewText(R.id.wHora, (if (conectado) "" else "Desconectados · ") + if (p == null) "Abre la caja" else {
             val dia = if (System.currentTimeMillis() - p.t > 20 * 3600_000L) "EEE HH:mm" else "HH:mm"
             SimpleDateFormat(dia, Locale("es", "ES")).format(Date(p.t))
         })
+        v.setTextColor(R.id.wModelo, texto2)
+        v.setTextColor(R.id.wHora, texto2)
         v.setOnClickPendingIntent(R.id.wRaiz, Avisos.abrirApp(ctx))
         return v
     }
@@ -91,22 +104,31 @@ object Widget {
         Forma.ANCHO -> R.layout.widget
     }
 
+    /** v1.4.1: la notificación fija con la batería usa la misma fila de ruedas que el widget (sin tarjeta: la pone el sistema). */
+    fun notificacion(ctx: Context, p: Pods?): RemoteViews {
+        val v = vistas(ctx, R.layout.widget_fila, p, Dibujos.modeloQueSeVe(Estado.get(ctx), p), true)
+        v.setInt(R.id.wRaiz, "setBackgroundColor", 0)
+        v.setViewPadding(R.id.wRaiz, 0, 0, 0, 0)
+        return v
+    }
+
     fun pintar(ctx: Context, m: AppWidgetManager, ids: IntArray) {
         val e = Estado.get(ctx)
         val p = e.ultimo
         val modelo = Dibujos.modeloQueSeVe(e, p)
+        val con = e.conectado
         ids.forEach { id ->
             val v = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 // Android 12+: el sistema elige el aspecto que cabe en el tamaño real (y lo cambia solo al redimensionar).
                 RemoteViews(mapOf(
-                    SizeF(220f, 60f) to vistas(ctx, R.layout.widget_fila, p, modelo),
-                    SizeF(110f, 110f) to vistas(ctx, R.layout.widget_pequeno, p, modelo),
-                    SizeF(220f, 115f) to vistas(ctx, R.layout.widget, p, modelo),
+                    SizeF(220f, 60f) to vistas(ctx, R.layout.widget_fila, p, modelo, con),
+                    SizeF(110f, 110f) to vistas(ctx, R.layout.widget_pequeno, p, modelo, con),
+                    SizeF(220f, 115f) to vistas(ctx, R.layout.widget, p, modelo, con),
                 ))
             } else {
                 val o = m.getAppWidgetOptions(id)
                 val f = forma(o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH), o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT))
-                vistas(ctx, layout(f), p, modelo)
+                vistas(ctx, layout(f), p, modelo, con)
             }
             runCatching { m.updateAppWidget(id, v) }
         }
